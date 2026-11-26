@@ -2,237 +2,205 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ticket to Ride Europe Online Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ticket to Ride: Europe Scorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Karla:wght@400;600;700&display=swap">
 <style>
-  :root {
-    --bg: #14161a;
-    --panel: #1e2127;
-    --panel2: #23262c;
-    --line: #2c3037;
-    --text: #e9e7e2;
-    --muted: #8b8f98;
-    --accent: #c9a24b;
-    --green: #4f9b6e;
-    --red: #b5504f;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 16px;
-    padding-bottom: 70px;
-  }
-  h1 { font-size: 1.3rem; color: var(--accent); margin: 0 0 4px 0; }
-  h2 { font-size: 1rem; color: var(--accent); margin: 14px 0 8px 0; }
-  p.sub { color: var(--muted); font-size: 0.82rem; margin: 0 0 14px 0; }
-  .screen { display: none; }
-  .screen.active { display: block; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-  input[type=text] {
-    width: 100%;
-    background: var(--panel2);
-    border: 1px solid var(--line);
-    color: var(--text);
-    padding: 10px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    margin-bottom: 8px;
-  }
-  button {
-    background: var(--accent);
-    border: none;
-    color: #000000;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    font-weight: 800;
-    cursor: pointer;
-    width: 100%;
-    margin-bottom: 7px;
-  }
-  button.secondary { background: var(--panel2); border: 1px solid var(--line); color: var(--text); font-weight: 600; }
-  button.btn-sm { padding: 5px 9px; font-size: 0.74rem; width: auto; margin: 0; font-weight: 800; }
-  button.green { background: var(--green); color: #ffffff; }
-  button:disabled { opacity: 0.35; }
-  .small { font-size: 0.76rem; color: var(--muted); }
+  /* A storybook map of Europe with the railway laid over it: parchment, ink and sea-glass blue */
+  :root { --parch: #efe2c4; --card: #fbf4e3; --ink: #3b2a1a; --mute: #7a6650; --rail: #b23a2c; --brass: #b8872f; --sea: #bfd2cb; --dark: #3b2a1a; --gold: #f1c770; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #2b2320; color: var(--ink); font: 16px/1.45 Karla, system-ui, sans-serif; overflow: hidden; -webkit-text-size-adjust: 100%; }
+  .fell { font-family: 'IM Fell English SC', Georgia, serif; font-weight: 400; }
+  button { font-family: inherit; }
+
+  /* ---------- start + lobby ---------- */
+  .page { position: fixed; inset: 0; overflow-y: auto; display: none; padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 30px max(16px, env(safe-area-inset-left)); background: #4a3420 center / cover no-repeat; }
+  .page.on { display: block; }
+  .page::before { content: ""; position: fixed; inset: 0; background: linear-gradient(rgba(43,35,32,.15), rgba(43,35,32,.55)); pointer-events: none; }
+  .wrap { position: relative; max-width: 460px; margin: 0 auto; }
+  .title { text-align: center; color: var(--ink); margin: 6px 0 14px; padding: 16px 12px 14px; background: var(--card); border: 2px solid var(--ink); border-radius: 4px; box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 6px var(--ink), 0 8px 24px rgba(0,0,0,.4); }
+  .title h1 { margin: 0; font: 400 clamp(30px, 9vw, 40px)/1 'IM Fell English SC', Georgia, serif; letter-spacing: .04em; }
+  .title p { margin: 6px 0 0; font: italic 15px 'IM Fell English', Georgia, serif; color: var(--mute); }
+  .card { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 0 var(--ink); }
+  .card h2 { margin: 0 0 8px; font: 400 21px 'IM Fell English SC', Georgia, serif; }
+  .small { font-size: 13px; color: var(--mute); }
   .center { text-align: center; }
-  .roomcode { font-size: 2rem; letter-spacing: 6px; text-align: center; color: var(--accent); font-weight: 700; margin: 6px 0; }
+  input[type=text] { width: 100%; min-height: 46px; padding: 10px 12px; margin: 0 0 10px; font: 16px Karla, sans-serif; color: var(--ink); background: #fffaf0; border: 2px solid var(--ink); border-radius: 10px; }
+  input[type=text]:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .btn { display: block; width: 100%; min-height: 46px; border-radius: 12px; border: 2px solid var(--ink); font: 700 15px Karla, sans-serif; cursor: pointer; background: var(--card); color: var(--ink); box-shadow: 0 3px 0 var(--ink); margin: 0; }
+  .btn.go { background: var(--rail); color: #fff; }
+  .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .btn + .btn { margin-top: 10px; }
+  .code { text-align: center; }
+  .code b { display: block; font: 400 46px/1 'IM Fell English SC', Georgia, serif; letter-spacing: .25em; padding-left: .25em; color: var(--rail); }
+  .pl { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #cdb98f; }
+  .pl:last-child { border-bottom: 0; }
+  .pl .tr { width: 30px; height: 18px; border-radius: 4px; border: 2px solid rgba(0,0,0,.35); box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); flex: none; }
+  .pl .nm { flex: 1; font: 400 18px 'IM Fell English SC', Georgia, serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl em { font-style: normal; font-size: 12px; color: var(--mute); }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .sw { width: 52px; height: 44px; border-radius: 10px; border: 2px solid var(--ink); cursor: pointer; position: relative; box-shadow: inset 0 -6px 0 rgba(0,0,0,.2), 0 3px 0 var(--ink); }
+  .sw.on { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .sw:disabled { opacity: .25; cursor: default; box-shadow: none; }
+  .sw:disabled::after { content: ""; position: absolute; inset: 0; background: linear-gradient(45deg, transparent 46%, var(--ink) 46% 54%, transparent 54%); }
+  .err { color: var(--rail); font-weight: 700; text-align: center; min-height: 20px; }
 
-  .scoreboard {
-    position: sticky;
-    top: 0;
-    background: var(--bg);
-    padding: 8px 0 10px 0;
-    z-index: 5;
-    margin-bottom: 6px;
-  }
-  .score-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 8px 10px;
-    margin-bottom: 6px;
-    font-size: 0.88rem;
-  }
-  .score-row.me { border-color: var(--accent); }
-  .score-row .pts { font-weight: 700; color: var(--accent); font-size: 1rem; }
-  .score-row .meta { display: block; color: #c7cad1; font-size: 0.7rem; }
+  /* ---------- the game ---------- */
+  #game { position: fixed; inset: 0; display: none; flex-direction: column; background: var(--parch); }
+  #game.on { display: flex; }
+  .top { display: flex; gap: 6px; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); background: linear-gradient(#3b2a1a, #4a3622); overflow-x: auto; scrollbar-width: none; flex: none; }
+  .top::-webkit-scrollbar { display: none; }
+  .chip { flex: 1 0 auto; display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 5px 10px 5px 7px; color: #f3e8d2; border: 1.5px solid transparent; }
+  .chip.me { border-color: var(--gold); }
+  .chip .tr { width: 22px; height: 14px; border-radius: 3px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+  .chip b { font: 400 19px 'IM Fell English SC', Georgia, serif; line-height: 1; }
+  .chip small { display: block; font-size: 10px; opacity: .8; line-height: 1.1; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .view { position: relative; flex: 1; overflow: hidden; display: none; }
+  .view.on { display: block; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; background: #4a3420; user-select: none; -webkit-user-select: none; }
+  .zoom { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 10px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+  .zoom button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ink); background: var(--card); font: 700 20px Karla; color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .hintbar { position: absolute; left: max(10px, env(safe-area-inset-left)); top: 10px; z-index: 5; background: rgba(251,244,227,.94); border: 1.5px solid var(--ink); border-radius: 10px; padding: 4px 10px; font-size: 12px; font-weight: 700; max-width: calc(100% - 80px); }
+  .sheet { position: absolute; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: 8px; z-index: 8; max-width: 520px; margin: 0 auto; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: translateY(130%); transition: transform .3s cubic-bezier(.3,1.2,.5,1); }
+  .sheet.on { transform: none; }
+  .sheet h3 { margin: 0; font: 400 22px/1.1 'IM Fell English SC', Georgia, serif; }
+  .sheet .meta { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; font-size: 14px; color: var(--mute); flex-wrap: wrap; }
+  .cars { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .cars i { width: 18px; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.35); }
+  .pts { font: 400 18px 'IM Fell English SC', Georgia, serif; color: var(--rail); }
+  .row { display: flex; gap: 8px; }
+  .row .btn { flex: 1; margin: 0; }
+  .note { margin: 0 0 10px; font-size: 14px; }
+  .citylist { max-height: 210px; overflow: auto; margin: -4px 0 8px; }
+  .cl { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 2px; border-bottom: 1px dashed #cdb98f; font-size: 14px; cursor: pointer; min-height: 44px; }
+  .cl:last-child { border-bottom: 0; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: #3b2a1a; flex: none; padding: 6px max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  .tabs button { background: none; border: 0; color: #cdbfa6; font: 700 12px Karla; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 48px; cursor: pointer; border-radius: 10px; position: relative; }
+  .tabs button.on { color: var(--gold); background: rgba(255,255,255,.07); }
+  .tabs svg { width: 22px; height: 22px; }
+  .tabs .dot { position: absolute; top: 6px; right: calc(50% - 18px); width: 9px; height: 9px; border-radius: 50%; background: var(--rail); display: none; }
+  .pane { position: absolute; inset: 0; overflow: auto; padding: 14px max(12px, env(safe-area-inset-right)) 24px max(12px, env(safe-area-inset-left)); background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(122,102,80,.08) 23px 24px), var(--parch); }
+  .pane > div { max-width: 560px; margin: 0 auto; }
+  .pane h2 { font: 400 24px 'IM Fell English SC', Georgia, serif; margin: 0 0 4px; }
+  .pane .sub { font-size: 13px; color: var(--mute); margin: 0 0 12px; }
+  .tk { position: relative; display: grid; grid-template-columns: 120px minmax(0,1fr) auto; gap: 10px; align-items: center; background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 8px; margin-bottom: 10px; box-shadow: 0 3px 0 var(--ink); overflow: hidden; }
+  .tk svg.mm { width: 120px; height: 82px; border-radius: 8px; background: var(--sea); display: block; }
+  .tk h4 { margin: 0; font: 400 18px/1.15 'IM Fell English SC', Georgia, serif; }
+  .tk .p { font: 400 28px 'IM Fell English SC', Georgia, serif; color: var(--rail); line-height: 1; }
+  .tk .st { font-size: 12px; font-weight: 700; color: var(--mute); }
+  .tk.done { background: #e9f2dc; }
+  .tk.done .st { color: #3e7a3a; }
+  .tk .x { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #cdb98f; background: transparent; color: var(--mute); font-size: 18px; cursor: pointer; align-self: start; }
+  .stampD { position: absolute; right: 12px; bottom: 10px; font: 400 16px 'IM Fell English SC', Georgia, serif; color: #3e7a3a; border: 3px solid #3e7a3a; border-radius: 6px; padding: 0 7px; transform: rotate(10deg); opacity: 0; }
+  .tk.done .stampD { opacity: 1; }
+  .add { width: 100%; min-height: 48px; border: 2px dashed var(--ink); border-radius: 12px; background: transparent; font: 700 15px Karla; color: var(--ink); cursor: pointer; }
+  .picker { margin-top: 10px; }
+  .picker .cl b { font-weight: 700; }
+  .box { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 3px 0 var(--ink); }
+  .box h4 { margin: 0 0 4px; font: 400 18px 'IM Fell English SC', Georgia, serif; }
+  .borrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .borrow button { min-height: 40px; border-radius: 99px; border: 2px solid #cdb98f; background: var(--card); color: var(--ink); font: 700 13px Karla; padding: 0 12px; cursor: pointer; }
+  .borrow button.on { border-color: var(--ink); }
+  .sb { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #cdb98f; }
+  .sb:last-child { border-bottom: 0; }
+  .sb .tr { width: 26px; height: 16px; border-radius: 3px; }
+  .sb b { flex: 1; font: 400 18px 'IM Fell English SC', Georgia, serif; }
+  .sb .n { font: 400 24px 'IM Fell English SC', Georgia, serif; color: var(--rail); }
+  .sb small { display: block; color: var(--mute); font: 12px/1.35 Karla, sans-serif; margin-top: 2px; }
+  .log div { font-size: 13px; color: var(--mute); padding: 5px 0; border-bottom: 1px dashed #e0cfa8; }
+  .toast { position: fixed; left: 12px; right: 12px; top: max(70px, calc(env(safe-area-inset-top) + 60px)); z-index: 40; max-width: 480px; margin: 0 auto; background: #3e7a3a; color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 24px rgba(0,0,0,.3); display: none; }
+  .toast.info { background: #3b2a1a; }
+  .toast b { font: 400 19px 'IM Fell English SC', Georgia, serif; display: block; }
+  .float { position: fixed; z-index: 30; font: 400 24px 'IM Fell English SC', Georgia, serif; color: #fff; text-shadow: 0 2px 0 #3b2a1a, 0 0 8px #3b2a1a; pointer-events: none; }
+  /* final tally */
+  .tally .plb { background: var(--card); border: 2px solid var(--ink); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 3px 0 var(--ink); }
+  .tally .hd { display: flex; align-items: center; gap: 8px; }
+  .tally .hd .tr { width: 26px; height: 16px; border-radius: 3px; }
+  .tally .hd b { font: 400 20px 'IM Fell English SC', Georgia, serif; flex: 1; }
+  .tally .hd .tot { font: 400 32px 'IM Fell English SC', Georgia, serif; color: var(--rail); }
+  .tally .ln { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--mute); padding: 2px 0; }
+  .tally .ln b { color: var(--ink); white-space: nowrap; }
+  .tally .win { margin: 0 0 12px; text-align: center; font: 400 30px 'IM Fell English SC', Georgia, serif; color: var(--rail); }
+  .award { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 14px; }
+  .award input { width: 22px; height: 22px; }
 
-  .nav-row { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
-  .nav-row button { width: auto; white-space: nowrap; flex-shrink: 0; }
-  .nav-row button.active { background: var(--green); color: white; }
-
-  .panel { display: none; }
-  .panel.active { display: block; }
-
-  .list-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 9px 4px;
-    border-bottom: 1px solid var(--line);
-    font-size: 0.85rem;
-  }
-  .list-row:last-child { border-bottom: none; }
-  .list-row .meta { color: #c7cad1; font-size: 0.75rem; }
-  .list-scroll { max-height: 340px; overflow-y: auto; }
-  .tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 20px; background: var(--panel2); color: var(--muted); }
-
-  .final-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.85rem; }
-  .final-total { font-weight: 700; color: var(--accent); font-size: 1.3rem; }
+  /* sea life moves gently */
+  #decor .ship { transform-box: fill-box; transform-origin: 50% 100%; animation: rock 5s ease-in-out infinite; }
+  #decor .shipwrap { animation: drift 9s ease-in-out infinite; }
+  #decor .hump, #decor .head, #decor .tail { transform-box: fill-box; transform-origin: 50% 100%; animation: rise 4.5s ease-in-out infinite; }
+  #decor .h2 { animation-delay: -1.1s; } #decor .head { animation-delay: -2.2s; animation-duration: 5s; } #decor .tail { animation-delay: -.5s; }
+  #decor .rip { transform-box: fill-box; transform-origin: 50% 50%; animation: ripple 4s ease-out infinite; }
+  #decor .spout { transform-box: fill-box; transform-origin: 50% 100%; animation: spout 3.6s ease-in-out infinite; }
+  #decor .fluke { transform-box: fill-box; transform-origin: 50% 100%; animation: rise 6s ease-in-out infinite; }
+  #decor .hiss { animation: hiss 2s ease-in-out infinite; }
+  @keyframes rock { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) translateY(-.6px); } }
+  @keyframes drift { 0%,100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+  @keyframes rise { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(.88); } }
+  @keyframes ripple { 0% { transform: scale(.7); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+  @keyframes spout { 0%,100% { transform: scale(1); opacity: 1; } 45%,55% { transform: scale(.55,.3); opacity: .2; } }
+  @keyframes hiss { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } #decor * { animation: none !important; } }
 </style>
 </head>
 <body>
-
-<h1>🚂 Ticket to Ride: Europe</h1>
-<p class="sub" id="topSub">Play a live scored game with friends, each on your own phone.</p>
-
-<!-- LANDING -->
-<div id="screen-landing" class="screen active">
+<!-- START -->
+<div class="page on" id="screen-landing"><div class="wrap">
+  <div class="title"><h1>Ticket to Ride</h1><p>Europe · a live scorer for your table</p></div>
   <div class="card">
-    <h2 style="margin-top:0">Your name</h2>
-    <input type="text" id="nameInput" placeholder="Enter your name" maxlength="16">
+    <h2>Your name</h2>
+    <input type="text" id="nameInput" placeholder="Enter your name" maxlength="16" autocomplete="off">
+    <button class="btn go" onclick="createGame()">Create a game</button>
   </div>
   <div class="card">
-    <button onclick="createGame()">Create Game</button>
+    <h2>Join a game</h2>
+    <input type="text" id="joinCodeInput" placeholder="ROOM CODE" maxlength="4" style="text-transform:uppercase;letter-spacing:.2em" autocomplete="off">
+    <button class="btn" onclick="joinGame()">Join game</button>
   </div>
-  <div class="card">
-    <input type="text" id="joinCodeInput" placeholder="Room code" maxlength="4" style="text-transform:uppercase">
-    <button class="secondary" onclick="joinGame()">Join Game</button>
-  </div>
-  <p class="small center" id="landingError"></p>
-</div>
+  <p class="err" id="landingError"></p>
+</div></div>
 
 <!-- LOBBY -->
-<div id="screen-lobby" class="screen">
-  <div class="card center">
-    <p class="small">Room code — share this with your friends</p>
-    <div class="roomcode" id="lobbyCode">----</div>
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0">Players</h2>
-    <div id="lobbyPlayerList"></div>
-  </div>
-  <div id="hostStartBox" class="card" style="display:none">
-    <button onclick="startGame()">Start Game</button>
-  </div>
-  <div id="waitBox" class="card center" style="display:none">
-    <p class="small">Waiting for the host to start the game...</p>
-  </div>
-</div>
+<div class="page" id="screen-lobby"><div class="wrap">
+  <div class="title"><h1>Ticket to Ride</h1><p>Europe · waiting at the station</p></div>
+  <div class="card code"><p class="small" style="margin:0">Room code · share it with your friends</p><b id="lobbyCode">----</b></div>
+  <div class="card"><h2>Your train colour</h2><div class="swatches" id="swatches"></div></div>
+  <div class="card"><h2>Passengers</h2><div id="lobbyPlayerList"></div></div>
+  <div class="card" id="hostStartBox" style="display:none"><p class="small" id="lobbyWarn" style="margin:0 0 8px"></p><button class="btn go" id="startBtn" onclick="startGame()">All aboard: start the game</button></div>
+  <div class="card center" id="waitBox" style="display:none"><p class="small" style="margin:0">Waiting for the host to start the game…</p></div>
+</div></div>
 
 <!-- GAME -->
-<div id="screen-game" class="screen">
-  <div class="scoreboard" id="scoreboard"></div>
-
-  <div class="nav-row">
-    <button onclick="showPanel('routes')" id="nav-routes">Claim Route</button>
-    <button onclick="showPanel('tickets')" id="nav-tickets">My Tickets</button>
-    <button onclick="showPanel('stations')" id="nav-stations">Stations</button>
-    <button onclick="showPanel('log')" id="nav-log">Log</button>
-    <button onclick="showPanel('end')" id="nav-end">End Game</button>
+<div id="game">
+  <div class="top" id="chips"></div>
+  <div class="view on" id="v-map">
+    <svg id="map" viewBox="0 0 1000 720" aria-label="Map of Europe with every route"></svg>
+    <div class="hintbar" id="hintbar">Drag to move · tap a route or city</div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Show whole map" style="font-size:13px">All</button></div>
+    <div class="sheet" id="sheet"></div>
   </div>
-
-  <!-- ROUTES -->
-  <div class="panel" id="panel-routes">
-    <div class="card">
-      <h2 style="margin-top:0">Claim a Route</h2>
-      <input type="text" id="routeSearch" placeholder="Search a city (e.g. Paris)" oninput="renderRouteList()">
-      <div class="list-scroll" id="routeList"></div>
-    </div>
-  </div>
-
-  <!-- TICKETS (private, mine only) -->
-  <div class="panel" id="panel-tickets">
-    <div class="card">
-      <h2 style="margin-top:0">Add a Destination Ticket</h2>
-      <p class="small">Only you can see your tickets — this is enforced by the server, not just hidden on screen.</p>
-      <input type="text" id="ticketSearch" placeholder="Search a city" oninput="renderTicketPicker()">
-      <div class="list-scroll" id="ticketPicker"></div>
-    </div>
-    <div class="card">
-      <h2 style="margin-top:0">My Tickets</h2>
-      <div id="myTicketsList"></div>
-    </div>
-  </div>
-
-  <!-- STATIONS -->
-  <div class="panel" id="panel-stations">
-    <div class="card">
-      <h2 style="margin-top:0">Train Stations</h2>
-      <p class="small">Everyone starts with 3. Unused stations are worth 4 points each at game end.</p>
-      <div id="stationList"></div>
-    </div>
-  </div>
-
-  <!-- LOG -->
-  <div class="panel" id="panel-log">
-    <div class="card">
-      <h2 style="margin-top:0">Game Log</h2>
-      <p class="small">Public actions only — routes and stations. Ticket activity never appears here.</p>
-      <div class="list-scroll" id="logList"></div>
-    </div>
-  </div>
-
-  <!-- END GAME -->
-  <div class="panel" id="panel-end">
-    <div class="card" id="preRevealBox">
-      <h2 style="margin-top:0">Ready to end the game?</h2>
-      <p class="small">This reveals everyone's destination tickets to the whole group. Only do this once the game is actually finished.</p>
-      <button class="green" onclick="endGame()">End Game & Reveal Tickets</button>
-    </div>
-    <div id="postRevealBox" style="display:none">
-      <div class="card">
-        <h2 style="margin-top:0">Longest Continuous Path</h2>
-        <p class="small">Calculated from each player's claimed routes (by total train cars). Confirm who actually has the longest on the board.</p>
-        <div id="longestPathList"></div>
-      </div>
-      <div class="card" id="finalScoresCard">
-        <h2 style="margin-top:0">Final Scores</h2>
-        <div id="finalScoresList"></div>
-      </div>
-    </div>
-  </div>
+  <div class="view" id="v-tickets"><div class="pane"><div id="ticketsPane"></div></div></div>
+  <div class="view" id="v-stations"><div class="pane"><div id="stationsPane"></div></div></div>
+  <div class="view" id="v-scores"><div class="pane"><div id="scoresPane" class="tally"></div></div></div>
+  <nav class="tabs" id="tabs">
+    <button data-v="map" class="on"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v15M15 6v15" stroke="currentColor" stroke-width="2"/></svg>Map</button>
+    <button data-v="tickets"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="12" r="1.6" fill="currentColor"/><path d="M8 12 C11 8 13 16 16 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Tickets</button>
+    <button data-v="stations"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10z" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="13" width="4" height="7" fill="currentColor"/></svg>Stations</button>
+    <button data-v="scores"><span class="dot" id="scoresDot"></span><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z M5 5H3v2a4 4 0 0 0 4 4M19 5h2v2a4 4 0 0 1-4 4M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Scores</button>
+  </nav>
 </div>
+<div class="toast" id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-database-compat.js"></script>
 <script>
-// ====== PASTE YOUR FIREBASE CONFIG HERE ======
+// ====== FIREBASE CONFIG ======
 const firebaseConfig = {
   apiKey: "AIzaSyAPg8hXB4KxfGg0cvF7onJwyNJ0oCDKVq4",
   authDomain: "ticket-to-ride-scoreboard.firebaseapp.com",
@@ -242,23 +210,36 @@ const firebaseConfig = {
   messagingSenderId: "75159591818",
   appId: "1:75159591818:web:8713f27b9a72aff8b00673"
 };
-// ==============================================
+// ==============================
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
 
-let uid = null;
-let gameCode = null;
-let isHost = false;
-let playerName = "";
-let gameData = null;
-let gameRef = null;
-let myTickets = {}; // pushId -> {ticketId, completed} — private, mine only
-let revealedTickets = {}; // uid -> {pushId: {ticketId, completed}} — only populated after End Game
-
-const SCORE_TABLE = { 1: 1, 2: 2, 3: 4, 4: 7, 6: 15, 8: 21 };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = id => document.getElementById(id);
+const A = (el, kf, o) => el && !reduce && el.animate ? el.animate(kf, Object.assign({ fill: "both", easing: "cubic-bezier(.3,.7,.3,1)" }, o)) : null;
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 const STARTING_STATIONS = 3;
+
+// Train colours players pick in the lobby
+const TRAINS = {
+  red:    { label: "Red",    color: "#d23a2f", dark: "#7a1a14", text: "#fff" },
+  blue:   { label: "Blue",   color: "#2f6fd0", dark: "#163a73", text: "#fff" },
+  green:  { label: "Green",  color: "#3f9a3c", dark: "#1d4f1b", text: "#fff" },
+  yellow: { label: "Yellow", color: "#f2c230", dark: "#7a5e0c", text: "#3b2a1a" },
+  black:  { label: "Black",  color: "#34343c", dark: "#000000", text: "#fff" }
+};
+const TRAIN_ORDER = ["red", "blue", "green", "yellow", "black"];
+const GHOST = { name: "?", color: "#999", dark: "#555", text: "#fff" };
+
+// ---------- game state ----------
+let uid = null, gameCode = null, isHost = false, gameData = null, gameRef = null;
+let myTickets = {};          // pushId -> {ticketId, completed}, private to me
+let revealedTickets = {};    // uid -> {pushId: {ticketId, completed}} after the game ends
+// Derived from gameData on every update (also read by the map painter)
+let PLAYERS = [], P = {}, claims = {}, stationAt = {}, borrowOf = {};
+let sel = null;
 
 const ROUTES = [
   {a:"Edinburgh",b:"London",length:4,color:"Black"},
@@ -363,7 +344,6 @@ const ROUTES = [
   {a:"Riga",b:"Danzig",length:3,color:"Black"},
   {a:"Riga",b:"Petrograd",length:4,color:"Grey"}
 ].map((r, i) => ({ ...r, id: i }));
-
 const DESTINATION_TICKETS = [
   {a:"Amsterdam",b:"Pamplona",points:7},
   {a:"Amsterdam",b:"Wilno",points:12},
@@ -413,15 +393,373 @@ const DESTINATION_TICKETS = [
   {a:"Zurich",b:"Budapest",points:6}
 ].map((t, i) => ({ ...t, id: i }));
 
-function escapeHtml(str) { const d = document.createElement("div"); d.textContent = str; return d.innerHTML; }
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
+const SCORE = { 1: 1, 2: 2, 3: 4, 4: 7, 6: 15, 8: 21 };
+const GEO = {"land": "M630 62L631 62L634 62L637 62L644 66L640 67L639 69L636 71L633 72L628 73L625 73L623 75L623 78L621 80L620 81L618 81L621 76L620 75L618 73L615 72L616 71L617 69L614 66L617 65L619 66L621 65L623 65L624 63L627 62L630 62ZM1161 -196L1161 -193L1159 -192L1158 -194L1154 -193L1153 -190L1148 -187L1140 -186L1135 -185L1130 -185L1126 -187L1124 -191L1123 -194L1123 -196L1123 -198L1124 -201L1126 -203L1130 -205L1134 -206L1136 -207L1141 -206L1148 -203L1156 -200L1159 -198L1161 -196ZM638 724L641 725L643 723L645 725L644 726L645 727L646 727L646 729L648 730L650 730L652 730L654 730L656 729L662 731L664 733L668 733L672 735L674 734L678 734L678 739L679 741L681 739L684 739L687 739L690 737L689 741L689 743L687 745L684 744L679 744L675 744L666 744L657 744L656 741L655 739L653 738L650 736L640 733L638 732L634 732L632 731L631 727L632 724L634 724L635 722L637 723ZM637 627L638 630L641 633L646 635L650 636L651 639L652 640L652 642L652 646L653 649L654 651L657 652L659 652L659 655L657 657L655 655L653 654L651 652L651 650L649 646L648 644L645 643L642 643L640 642L640 639L638 637L635 633L633 631L631 630L629 629L627 630L629 628L632 626L634 625L637 627ZM861 738L856 742L851 746L850 749L850 751L851 753L851 755L849 756L847 756L845 756L841 760L838 762L836 763L834 763L831 764L830 766L829 767L828 765L825 765L821 763L820 761L819 756L819 752L821 753L823 752L825 750L827 749L829 750L831 749L832 747L833 743L837 744L840 745L843 745L845 745L854 741L856 739L858 738L860 737L863 736L861 738ZM561 87L559 87L559 89L556 91L556 97L559 99L557 100L555 104L552 105L550 108L549 111L548 112L546 113L547 110L548 108L546 107L545 104L544 103L545 101L544 98L544 95L545 93L546 92L548 89L551 87L554 86L556 87L556 85L558 85L561 87ZM444 139L444 142L443 143L441 144L440 145L439 146L438 148L439 150L441 151L442 154L440 155L436 156L436 160L436 163L436 165L436 168L433 168L430 164L430 162L429 160L429 158L428 155L425 154L422 154L419 150L419 146L418 144L418 142L416 140L415 138L420 138L421 138L424 134L424 132L427 132L428 134L428 136L428 139L430 140L431 138L432 137L432 135L431 132L434 130L437 128L439 129L441 129L443 130L444 132L443 134L444 139ZM409 141L410 142L411 146L413 150L413 153L413 155L410 157L407 157L403 155L398 153L397 150L395 147L395 142L398 142L403 140L405 142L409 140ZM233 596L234 597L236 597L239 598L239 599L238 601L236 603L235 605L234 608L232 609L231 610L228 607L226 607L225 603L223 601L220 603L219 601L218 600L226 593L228 592L233 591L233 593L233 595ZM1143 493L1141 493L1139 490L1140 487L1141 486L1140 488L1140 490L1141 492L1143 493ZM380 566L381 568L384 575L383 578L380 583L381 586L382 588L382 590L381 593L381 601L380 609L379 612L379 614L377 615L375 614L372 613L370 614L368 612L367 618L366 620L364 622L362 622L360 621L357 620L356 618L355 616L353 613L353 611L352 606L354 603L354 601L353 599L356 599L356 596L354 594L352 594L352 592L352 590L354 588L354 583L352 581L351 579L351 577L349 576L348 575L347 573L346 570L347 567L349 568L353 568L356 567L358 566L361 565L365 560L368 559L369 558L369 556L372 557L376 559L378 561L379 562L378 565L380 566ZM374 514L374 518L375 520L377 531L374 536L374 543L372 546L371 550L369 552L365 550L363 549L361 548L361 546L362 544L360 543L358 541L359 539L357 538L356 537L358 535L356 533L355 532L355 530L357 528L356 527L356 524L358 521L360 519L364 518L366 517L368 516L370 517L371 515L371 510L371 508L374 509L374 512ZM495 647L494 650L488 660L487 661L487 663L486 665L486 667L485 669L485 671L486 673L487 675L487 678L488 680L486 684L484 687L484 690L482 691L480 690L478 690L475 688L473 687L471 682L469 680L467 678L464 678L462 678L460 677L456 674L452 671L451 669L449 667L446 666L444 664L441 664L439 663L437 661L436 658L436 653L438 650L440 648L442 646L444 649L446 650L447 649L450 646L452 646L454 648L456 649L459 652L461 653L464 652L466 651L471 652L473 652L475 652L477 651L479 649L482 648L484 648L487 649L489 647L491 647L494 645L496 646L495 647ZM151 24L152 26L151 27L149 29L146 31L139 36L135 38L134 41L136 41L133 45L132 48L134 48L137 48L141 46L145 45L147 45L151 47L154 46L156 46L161 47L167 48L170 47L172 48L174 50L176 53L174 55L172 57L171 59L170 62L166 70L162 74L161 76L159 78L157 79L156 80L150 81L147 82L145 83L147 83L150 82L153 82L157 85L157 87L155 88L151 88L147 91L146 92L144 92L142 92L138 91L136 90L138 91L139 92L144 93L149 95L153 93L158 93L166 98L168 101L171 105L172 107L174 108L174 110L175 118L176 125L177 133L178 135L179 137L186 141L188 143L190 146L193 150L195 154L198 156L196 157L195 159L196 162L197 164L199 168L200 173L199 172L197 171L195 169L193 168L189 168L187 167L185 167L189 168L192 169L200 177L203 182L204 188L203 190L201 191L199 193L198 194L202 198L204 198L207 195L211 194L214 195L216 196L218 196L223 198L225 199L231 204L232 207L232 210L232 213L231 216L230 219L229 222L228 225L225 227L223 228L221 227L222 229L222 231L220 232L218 233L215 231L211 233L214 235L213 239L211 239L209 240L207 239L205 240L204 241L206 240L207 241L208 243L213 245L216 246L221 246L223 246L224 248L224 252L216 255L215 258L210 258L209 259L205 260L203 261L201 262L199 262L190 259L185 259L179 259L177 259L174 257L172 256L169 255L166 253L168 256L164 258L162 258L161 258L157 258L154 257L154 259L155 261L148 259L146 260L144 260L142 258L139 256L137 256L135 256L127 258L126 260L125 264L124 267L122 270L120 270L118 268L114 266L113 264L111 265L107 265L103 267L101 268L97 270L95 274L93 275L92 273L90 272L87 272L86 273L85 271L87 269L91 268L95 264L97 261L98 259L100 257L105 251L106 248L107 245L111 244L113 239L119 238L124 238L128 240L131 240L133 240L135 239L138 234L140 232L142 230L144 228L147 224L145 225L142 227L141 229L136 230L134 231L131 233L125 232L121 228L119 226L117 226L115 227L113 227L114 225L115 224L112 223L110 221L107 221L104 222L100 224L97 221L96 218L96 216L96 213L98 212L102 211L108 208L111 206L114 204L116 202L117 200L118 198L120 196L118 193L118 192L119 189L118 187L119 184L116 184L114 184L112 185L110 186L108 186L109 184L111 182L114 180L115 179L115 177L117 176L120 174L125 172L128 172L131 172L133 171L134 171L138 175L137 170L139 170L142 174L145 174L143 173L141 171L140 167L140 165L142 162L143 160L141 159L142 157L142 155L145 153L146 151L146 148L144 147L142 148L138 145L137 142L135 137L135 134L138 128L142 125L146 124L139 123L137 123L135 124L133 125L130 127L127 127L125 126L124 125L121 127L119 127L117 126L114 124L112 127L112 129L110 127L108 124L108 122L108 120L110 120L112 116L116 110L117 108L118 106L118 103L115 100L115 98L116 95L117 93L121 93L119 93L116 90L117 87L115 91L112 92L111 93L109 94L109 91L109 89L110 88L114 85L112 86L108 89L106 91L106 92L106 96L106 98L102 108L101 110L99 110L98 108L100 102L102 99L104 97L102 97L102 89L103 87L104 84L105 81L106 79L107 77L108 75L109 74L110 72L111 70L104 75L102 76L100 76L98 75L97 74L96 71L95 71L95 69L98 69L101 67L98 66L101 64L104 60L104 57L103 55L100 52L100 51L101 49L104 48L102 47L101 45L102 42L104 39L109 39L113 39L108 35L109 32L109 30L111 29L115 29L114 27L114 25L114 23L115 21L117 20L119 21L121 23L125 21L126 23L131 22L137 21L141 21L145 21L149 20L153 21L151 24ZM71 117L74 117L76 114L78 114L80 113L85 112L86 112L89 113L91 113L92 115L93 118L95 122L97 125L97 126L94 128L97 129L99 129L101 132L101 134L100 136L99 134L97 133L98 135L97 137L99 138L98 141L96 141L93 142L92 144L91 146L89 147L88 147L86 146L87 148L84 148L83 150L83 152L84 156L85 159L85 161L85 164L85 167L84 170L85 174L85 177L84 182L83 184L82 185L81 188L80 190L79 194L77 198L74 200L77 203L74 205L72 205L70 204L67 206L65 203L64 206L63 207L60 207L56 208L55 208L53 211L52 212L49 213L46 216L44 217L43 218L41 217L40 215L38 216L39 219L39 220L37 221L34 223L32 224L30 225L21 228L20 228L17 228L14 230L12 229L14 226L17 223L11 224L9 226L7 226L8 224L11 222L12 221L14 219L17 217L8 221L6 220L3 220L3 218L6 215L8 213L9 212L11 211L11 209L6 210L3 210L4 208L7 205L10 205L12 206L15 206L14 204L14 202L14 200L16 199L18 196L24 195L29 193L34 191L32 190L31 189L28 192L27 193L23 194L20 193L19 194L16 195L13 196L17 193L21 189L22 187L24 185L23 183L26 178L29 177L31 176L33 174L31 174L30 173L23 174L22 173L21 171L18 172L16 172L18 170L16 170L14 170L12 170L13 168L12 166L14 165L17 164L20 163L17 163L17 161L20 158L23 157L23 155L20 155L17 156L17 153L18 151L19 149L17 149L17 147L14 147L14 145L16 143L19 143L22 142L25 142L29 141L32 144L35 142L40 142L43 142L43 140L44 137L45 136L49 135L51 132L52 130L46 131L40 129L42 128L45 126L46 125L48 123L48 121L48 119L50 118L50 116L53 115L56 114L60 113L60 112L62 112L63 113L64 116L63 118L62 120L63 119L65 118L65 115L65 112L69 110L68 109L70 109L72 110L74 111L76 112L74 114L71 115L70 116ZM-300 -260L-300 -258L-300 -256L-300 -254L-300 -253L-300 -251L-300 -249L-300 -247L-300 -246L-300 -244L-300 -242L-300 -240L-300 -239L-300 -237L-300 -235L-300 -233L-300 -232L-300 -230L-300 -228L-300 -226L-300 -225L-300 -223L-300 -221L-300 -219L-300 -218L-300 -216L-300 -214L-300 -212L-300 -211L-300 -209L-300 -207L-300 -205L-300 -204L-300 -202L-300 -200L-300 -198L-300 -197L-300 -195L-300 -193L-300 -191L-300 -190L-300 -188L-300 -186L-300 -184L-300 -183L-300 -181L-300 -179L-300 -177L-300 -176L-300 -174L-300 -172L-300 -170L-300 -169L-293 -168L-284 -168L-274 -167L-265 -166L-255 -166L-246 -165L-236 -165L-227 -164L-218 -163L-208 -163L-199 -162L-189 -162L-180 -161L-170 -161L-161 -160L-151 -159L-142 -159L-133 -158L-123 -158L-114 -157L-104 -156L-95 -156L-85 -155L-76 -155L-66 -154L-57 -154L-48 -153L-38 -152L-29 -152L-19 -151L-10 -151L-0 -150L9 -149L18 -149L28 -148L37 -148L47 -147L56 -147L66 -146L75 -145L85 -145L94 -144L103 -144L113 -143L122 -143L132 -142L141 -141L151 -141L160 -140L170 -140L179 -139L188 -139L198 -138L207 -137L217 -137L226 -136L236 -136L245 -135L255 -134L264 -134L273 -133L283 -133L292 -132L302 -131L311 -131L321 -130L330 -130L339 -129L349 -128L358 -128L368 -127L377 -127L386 -126L396 -125L405 -125L414 -124L424 -123L433 -123L442 -122L451 -121L460 -121L470 -120L479 -119L488 -119L497 -118L506 -117L515 -116L525 -116L534 -115L543 -115L553 -114L562 -113L572 -113L581 -112L591 -112L601 -111L611 -111L621 -111L631 -110L641 -110L651 -109L661 -108L671 -108L682 -107L692 -106L703 -105L713 -104L723 -103L733 -103L743 -102L753 -101L763 -100L773 -99L783 -99L792 -98L802 -97L811 -97L820 -96L830 -96L839 -95L848 -95L856 -95L865 -94L874 -94L883 -94L891 -93L900 -93L909 -93L918 -93L927 -92L936 -92L945 -91L954 -91L963 -90L972 -90L982 -89L991 -89L1000 -88L1010 -88L1019 -87L1029 -86L1038 -86L1048 -85L1057 -85L1066 -84L1076 -84L1085 -83L1095 -82L1104 -82L1114 -81L1123 -81L1132 -80L1142 -79L1151 -79L1161 -78L1170 -78L1180 -77L1189 -77L1199 -76L1208 -75L1217 -75L1227 -74L1236 -74L1246 -73L1255 -72L1265 -72L1274 -71L1284 -71L1293 -70L1300 -70L1300 -68L1300 -66L1300 -64L1300 -63L1300 -61L1300 -59L1300 -57L1300 -56L1300 -54L1300 -52L1300 -50L1300 -49L1300 -47L1300 -45L1300 -43L1300 -42L1300 -40L1300 -38L1300 -36L1300 -35L1300 -33L1300 -31L1300 -29L1300 -28L1300 -26L1300 -24L1300 -22L1300 -21L1300 -19L1300 -17L1300 -15L1300 -14L1300 -12L1300 -10L1300 -8L1300 -7L1300 -5L1300 -3L1300 -1L1300 0L1300 2L1300 4L1300 6L1300 7L1300 9L1300 11L1300 13L1300 14L1300 16L1300 18L1300 20L1300 21L1300 23L1300 25L1300 27L1300 28L1300 30L1300 32L1300 34L1300 35L1300 37L1300 39L1300 41L1300 42L1300 44L1300 46L1300 48L1300 49L1300 51L1300 53L1300 55L1300 56L1300 58L1300 60L1300 62L1300 63L1300 65L1300 67L1300 69L1300 70L1300 72L1300 76L1300 78L1300 83L1300 81L1300 79L1300 77L1300 73L1300 70L1300 68L1300 70L1300 72L1300 75L1300 77L1300 74L1300 70L1300 73L1300 76L1300 73L1300 76L1300 78L1300 80L1300 77L1300 83L1300 87L1300 91L1300 94L1300 91L1300 93L1300 97L1300 100L1300 105L1300 110L1300 113L1300 114L1300 117L1300 115L1300 118L1300 121L1300 125L1300 128L1300 130L1300 132L1300 133L1300 137L1300 139L1300 141L1300 144L1300 147L1300 149L1300 144L1300 141L1300 139L1300 138L1300 135L1300 133L1300 135L1300 137L1300 139L1300 141L1300 143L1300 145L1300 147L1300 149L1300 151L1300 152L1300 155L1300 156L1300 161L1300 164L1300 168L1300 166L1300 168L1300 170L1300 173L1300 175L1300 177L1300 181L1300 183L1300 185L1300 188L1300 190L1300 193L1300 195L1300 197L1300 203L1300 206L1300 202L1300 200L1300 198L1300 191L1300 188L1300 186L1300 188L1300 192L1300 197L1300 202L1300 204L1300 202L1300 200L1300 197L1300 195L1300 190L1300 188L1300 186L1300 189L1300 192L1300 195L1300 200L1300 202L1300 198L1300 196L1300 198L1300 200L1300 198L1300 196L1300 199L1300 201L1300 205L1300 210L1300 216L1300 221L1300 224L1300 226L1300 230L1300 232L1300 239L1300 244L1300 249L1300 252L1300 254L1300 257L1300 258L1300 260L1300 255L1300 258L1300 262L1300 265L1300 268L1300 271L1300 273L1300 278L1300 280L1300 284L1300 286L1300 289L1300 294L1300 297L1300 303L1300 306L1300 308L1300 303L1300 300L1300 298L1300 295L1300 298L1300 302L1300 303L1300 306L1300 313L1300 318L1300 322L1300 326L1300 331L1300 333L1300 337L1300 340L1300 344L1300 346L1300 350L1300 347L1300 351L1300 355L1300 357L1300 362L1300 369L1300 372L1300 375L1300 378L1300 380L1300 383L1300 388L1300 384L1300 387L1300 389L1300 392L1300 389L1300 392L1300 398L1300 400L1300 405L1300 407L1300 409L1300 415L1300 423L1300 428L1300 430L1300 433L1300 439L1300 444L1300 441L1300 438L1300 435L1300 433L1300 430L1300 418L1300 405L1300 401L1300 397L1300 394L1300 390L1300 386L1300 376L1300 365L1300 360L1300 352L1300 343L1300 333L1300 324L1300 319L1300 307L1300 299L1300 290L1300 282L1300 279L1300 276L1300 273L1300 270L1300 266L1300 261L1300 258L1300 255L1300 253L1300 251L1300 252L1300 246L1300 243L1300 240L1300 236L1300 234L1300 231L1300 229L1300 226L1300 217L1300 214L1300 210L1300 206L1300 204L1300 198L1300 193L1300 190L1300 188L1300 183L1300 180L1300 177L1300 174L1300 172L1300 168L1300 165L1300 162L1300 159L1300 157L1300 153L1300 150L1300 149L1300 144L1300 139L1300 132L1300 128L1300 130L1300 128L1300 125L1300 122L1300 124L1300 127L1300 129L1300 131L1300 135L1300 138L1300 142L1300 145L1300 147L1300 150L1300 152L1300 147L1300 151L1300 156L1300 161L1300 166L1300 168L1300 172L1300 174L1300 172L1300 169L1300 164L1300 166L1300 164L1300 160L1300 157L1300 156L1300 149L1300 146L1300 142L1300 139L1300 142L1300 141L1300 137L1300 139L1300 142L1300 144L1300 147L1300 152L1300 154L1300 160L1300 166L1300 168L1300 172L1300 176L1300 183L1300 189L1300 194L1300 196L1300 199L1300 201L1300 205L1300 208L1300 210L1300 212L1300 207L1300 210L1300 214L1300 211L1300 214L1300 208L1300 206L1300 204L1300 202L1300 196L1300 194L1300 197L1300 195L1300 193L1300 191L1300 189L1300 187L1300 190L1300 192L1300 194L1300 193L1300 195L1300 197L1300 200L1300 195L1300 198L1300 195L1300 192L1300 199L1300 195L1300 192L1300 190L1300 192L1300 196L1300 200L1300 207L1300 209L1300 213L1300 215L1300 218L1300 221L1300 230L1300 235L1300 239L1300 241L1300 244L1300 246L1300 251L1300 254L1300 258L1300 263L1300 266L1300 268L1300 276L1300 280L1300 282L1300 285L1300 288L1300 291L1300 292L1300 297L1300 302L1300 307L1300 310L1300 313L1300 318L1300 320L1300 323L1300 326L1300 334L1300 338L1300 341L1300 336L1300 332L1300 328L1300 332L1300 336L1300 338L1300 340L1300 345L1300 347L1300 349L1300 345L1300 340L1300 343L1300 347L1300 349L1300 351L1300 345L1300 342L1300 337L1300 334L1300 332L1300 329L1300 332L1300 338L1300 345L1300 352L1300 355L1300 360L1300 364L1300 367L1300 369L1300 366L1300 372L1300 374L1300 379L1300 382L1300 385L1300 387L1300 390L1300 393L1300 396L1300 400L1300 405L1300 408L1300 414L1300 419L1300 424L1300 426L1300 431L1300 438L1300 450L1300 452L1300 456L1300 458L1300 460L1300 465L1300 472L1300 476L1300 477L1300 480L1300 482L1300 488L1300 495L1300 498L1300 501L1300 504L1300 507L1300 510L1300 512L1300 519L1300 526L1300 530L1300 535L1300 537L1300 540L1300 544L1300 549L1300 551L1300 557L1300 566L1300 569L1300 574L1300 580L1300 586L1300 589L1300 592L1300 596L1300 600L1300 603L1300 605L1300 608L1300 613L1300 619L1300 621L1300 623L1300 627L1300 631L1300 634L1300 637L1300 640L1300 644L1300 646L1300 649L1300 652L1300 649L1300 647L1300 636L1300 634L1300 636L1300 639L1300 637L1300 634L1300 636L1300 642L1300 647L1300 650L1300 652L1300 650L1300 655L1300 660L1300 663L1300 666L1300 669L1300 671L1300 674L1300 676L1300 680L1300 682L1300 685L1300 688L1300 693L1300 698L1300 700L1300 704L1300 705L1300 710L1300 714L1300 718L1300 720L1300 722L1300 726L1300 729L1300 731L1300 735L1300 738L1300 740L1300 742L1300 745L1300 747L1300 749L1300 754L1300 757L1300 759L1300 761L1300 762L1300 769L1300 775L1300 784L1300 790L1300 802L1300 808L1300 812L1300 817L1300 820L1300 825L1300 827L1300 829L1300 832L1300 834L1300 836L1300 840L1300 847L1300 852L1300 857L1300 861L1300 863L1300 865L1300 867L1300 869L1300 867L1300 864L1300 866L1300 869L1300 871L1300 872L1300 869L1300 871L1300 873L1300 875L1300 877L1300 879L1300 877L1300 875L1300 872L1300 875L1300 879L1300 878L1300 880L1300 882L1300 879L1300 877L1300 874L1300 872L1300 870L1300 868L1300 865L1300 861L1300 858L1300 857L1300 854L1300 850L1300 848L1300 846L1300 844L1300 841L1300 839L1300 836L1300 834L1300 832L1300 830L1300 828L1300 825L1300 822L1300 818L1300 815L1300 812L1300 810L1300 807L1300 811L1300 808L1300 804L1300 801L1300 798L1300 795L1300 791L1300 789L1300 786L1300 784L1300 781L1300 784L1300 781L1300 777L1300 779L1300 782L1300 784L1300 781L1300 778L1300 775L1300 774L1300 769L1300 768L1300 762L1300 760L1300 758L1300 755L1300 753L1300 752L1300 740L1300 736L1300 733L1300 731L1300 728L1300 726L1300 729L1300 727L1300 725L1300 722L1300 719L1300 721L1300 723L1300 721L1300 724L1300 726L1300 728L1300 731L1300 734L1300 737L1300 740L1300 743L1300 745L1300 747L1300 749L1300 751L1300 749L1300 745L1300 741L1300 738L1300 734L1300 732L1300 731L1300 729L1300 726L1300 724L1300 722L1300 720L1300 717L1300 714L1300 712L1300 706L1300 702L1300 699L1300 696L1300 692L1300 688L1300 691L1300 693L1300 695L1300 698L1300 708L1300 711L1300 714L1300 716L1300 720L1300 722L1300 725L1300 729L1300 734L1300 737L1300 734L1300 743L1300 748L1300 750L1300 756L1300 759L1300 763L1300 766L1300 768L1300 772L1300 775L1300 776L1300 779L1300 783L1300 788L1300 792L1300 794L1300 791L1300 789L1300 785L1300 781L1300 780L1300 776L1300 779L1300 783L1300 786L1300 787L1300 790L1300 793L1300 797L1300 800L1300 802L1300 804L1300 806L1300 803L1300 805L1300 808L1300 810L1300 813L1300 815L1300 818L1300 823L1300 826L1300 824L1300 822L1300 824L1300 827L1300 829L1300 831L1300 833L1300 834L1300 837L1300 842L1300 845L1300 851L1300 854L1300 859L1300 862L1300 867L1300 869L1300 871L1300 875L1300 879L1300 888L1300 892L1300 895L1300 899L1300 906L1300 913L1300 918L1300 920L1300 923L1300 926L1300 929L1300 932L1300 936L1300 939L1300 941L1300 943L1300 946L1300 948L1300 951L1300 946L1300 941L1300 938L1300 942L1300 943L1300 941L1300 944L1300 947L1300 949L1300 952L1300 957L1300 962L1300 966L1300 969L1300 973L1300 975L1300 979L1298 980L1293 980L1289 980L1287 980L1284 980L1282 980L1280 980L1271 980L1269 980L1267 980L1265 980L1262 980L1260 980L1253 980L1249 980L1245 980L1240 980L1237 980L1235 980L1233 980L1230 980L1225 980L1223 980L1221 980L1218 980L1213 980L1210 980L1205 980L1203 980L1199 980L1196 980L1190 980L1184 980L1182 980L1180 980L1175 980L1172 980L1168 979L1165 979L1162 977L1158 970L1158 968L1155 962L1155 959L1154 953L1153 952L1150 949L1150 947L1151 945L1151 943L1149 942L1147 941L1146 939L1147 935L1147 933L1145 929L1142 925L1139 920L1138 918L1137 915L1136 910L1135 910L1126 914L1124 911L1117 906L1116 904L1118 903L1120 904L1120 901L1119 900L1116 900L1117 902L1114 903L1114 905L1114 908L1114 911L1113 913L1110 913L1108 915L1105 916L1104 915L1100 912L1097 913L1096 915L1097 918L1098 922L1099 924L1098 925L1096 924L1093 928L1091 930L1094 931L1095 931L1098 932L1098 934L1098 936L1100 943L1101 945L1103 949L1103 951L1104 953L1105 955L1105 958L1106 961L1108 967L1110 972L1111 974L1111 977L1111 979L1113 980L1116 980L1119 980L1122 980L1124 980L1128 980L1133 980L1136 980L1133 980L1136 980L1134 980L1137 980L1141 980L1143 980L1145 980L1147 980L1149 980L1151 980L1154 980L1156 980L1159 980L1162 980L1159 980L1156 980L1158 980L1156 980L1158 980L1161 980L1162 980L1164 980L1166 980L1172 980L1174 980L1179 980L1182 980L1189 980L1194 980L1203 980L1205 980L1210 980L1213 980L1215 980L1217 980L1218 980L1222 980L1228 980L1232 980L1235 980L1237 980L1241 980L1245 980L1246 980L1249 980L1252 980L1254 980L1252 980L1254 980L1257 980L1260 980L1262 980L1266 980L1268 980L1275 980L1279 980L1285 980L1289 980L1292 980L1297 980L1299 980L1294 980L1291 980L1287 980L1285 980L1283 980L1280 980L1278 980L1275 980L1274 980L1269 980L1264 980L1260 980L1258 980L1254 980L1252 980L1249 980L1247 980L1242 980L1234 980L1232 980L1227 980L1226 980L1223 980L1218 980L1216 980L1214 980L1210 980L1205 980L1202 980L1199 980L1196 980L1190 980L1186 980L1181 980L1176 980L1174 980L1171 980L1170 980L1166 980L1164 980L1162 980L1159 980L1152 980L1146 980L1137 980L1133 980L1130 980L1125 980L1118 980L1114 980L1109 980L1108 980L1103 980L1101 980L1097 980L1094 980L1088 980L1086 980L1081 980L1077 980L1074 980L1069 980L1065 980L1063 980L1060 980L1054 980L1049 980L1044 980L1041 980L1039 980L1034 980L1032 980L1029 980L1026 980L1024 980L1019 980L1017 980L1014 980L1012 980L1009 980L1005 980L1002 980L998 980L996 980L993 980L988 980L991 980L989 980L987 980L984 980L978 980L972 980L971 980L968 980L963 980L961 980L957 980L955 980L952 980L950 980L942 980L938 980L936 980L933 980L931 980L927 980L924 980L922 980L924 980L922 980L920 980L918 980L915 980L910 980L907 980L904 980L901 980L900 980L896 980L894 980L893 980L890 980L891 980L889 980L885 980L882 980L878 980L876 980L873 980L870 980L866 980L864 977L861 972L858 963L854 954L852 953L847 952L845 951L843 953L843 950L844 947L846 940L847 934L848 925L850 917L851 913L851 911L849 913L848 914L846 919L845 926L843 933L840 944L840 951L839 954L837 957L835 961L832 959L827 952L824 946L821 942L817 937L817 933L817 931L815 925L814 922L811 916L810 913L809 911L808 909L807 901L805 896L804 898L804 900L802 902L801 906L802 909L805 913L806 915L806 919L806 924L807 926L809 930L810 933L810 935L811 937L813 940L816 947L820 952L822 954L823 956L823 962L823 965L825 970L825 972L827 974L828 977L829 980L832 980L834 980L837 980L841 980L843 980L846 980L849 980L852 980L856 980L860 980L863 980L860 980L858 980L861 980L863 980L865 980L871 980L874 980L878 980L882 980L886 980L888 980L890 980L892 980L894 980L897 980L900 980L903 980L906 980L908 980L912 980L916 980L918 980L921 980L922 980L925 980L927 980L930 980L933 980L934 980L938 980L939 980L942 980L943 980L946 980L948 980L950 980L953 980L960 980L965 980L969 980L974 980L979 980L981 980L984 980L988 980L993 980L995 980L999 980L1001 980L998 980L994 980L989 980L986 980L984 980L986 980L989 980L991 980L993 980L996 980L1001 980L1004 980L1008 980L1014 980L1016 980L1018 980L1023 980L1029 980L1036 980L1043 980L1045 980L1049 980L1054 980L1058 980L1059 980L1067 980L1072 980L1076 980L1081 980L1087 980L1095 980L1098 980L1100 980L1104 980L1107 980L1113 980L1118 980L1127 980L1134 980L1137 980L1140 980L1147 980L1145 980L1147 980L1149 980L1150 980L1148 980L1144 980L1142 980L1140 980L1137 980L1132 980L1129 980L1125 980L1120 980L1118 980L1116 980L1114 980L1110 980L1108 980L1105 980L1100 980L1096 980L1092 980L1088 980L1085 980L1083 980L1078 980L1074 980L1068 980L1061 980L1056 980L1051 980L1045 980L1041 980L1035 980L1029 980L1024 980L1018 980L1012 980L1007 980L1000 980L996 980L991 980L986 980L981 980L978 980L976 980L971 980L969 980L967 980L965 980L962 980L960 980L958 980L955 980L953 980L950 980L947 980L945 980L944 980L941 980L936 980L934 980L932 980L928 980L926 980L924 980L923 980L921 980L918 980L915 980L914 980L912 980L911 980L908 980L904 980L907 980L910 980L912 980L916 980L914 980L915 980L918 980L920 980L922 980L924 980L926 980L928 980L932 980L934 980L936 980L933 980L935 980L933 980L932 980L933 980L931 980L933 980L936 980L934 980L936 980L937 980L935 980L933 980L927 980L925 980L923 980L921 980L918 980L916 980L914 980L906 980L903 980L901 980L897 980L895 980L890 980L885 980L884 980L880 980L873 980L868 980L864 980L862 980L859 980L854 980L852 980L850 980L849 980L846 980L844 980L841 980L837 980L832 980L828 980L824 980L822 980L819 980L822 980L824 980L826 980L829 980L831 980L833 980L831 980L833 980L831 980L827 980L825 980L822 980L815 980L807 980L800 980L794 980L791 980L783 980L780 980L777 980L779 980L782 980L777 980L775 980L770 980L769 980L764 980L761 980L759 980L755 980L750 980L747 980L744 980L741 980L737 980L733 980L730 980L724 980L721 980L719 980L714 980L707 980L702 980L698 980L694 980L690 980L683 980L681 980L673 980L668 980L663 980L659 980L655 980L647 980L644 980L641 980L637 980L631 980L628 980L626 980L620 980L613 980L604 980L601 980L597 980L589 980L585 980L582 980L579 980L576 980L572 980L567 980L563 980L559 980L557 980L554 980L550 980L548 980L543 980L542 980L534 980L532 980L526 980L522 980L520 980L517 980L514 980L511 980L509 980L507 980L505 980L504 980L501 980L499 980L496 980L494 980L496 980L499 980L501 980L503 980L501 980L496 980L491 980L488 980L486 980L483 980L481 980L479 980L475 980L470 980L467 980L461 980L459 980L456 980L453 980L449 980L447 980L445 980L443 980L441 980L437 980L435 980L433 980L430 980L426 980L424 980L421 980L417 980L414 980L412 980L410 980L406 980L403 980L399 980L397 980L393 980L390 980L387 980L389 980L390 980L393 980L396 980L398 980L400 980L403 980L407 980L411 980L413 980L416 980L421 980L424 980L426 980L428 980L426 980L424 980L421 980L418 980L416 980L422 980L420 980L417 980L415 980L413 980L407 980L405 980L403 980L405 980L408 980L412 980L417 980L414 980L410 980L407 980L405 980L404 980L402 980L400 980L398 980L396 980L395 980L392 980L387 980L382 980L380 980L377 980L373 980L368 980L362 980L357 980L362 980L359 980L357 980L356 980L354 980L351 980L349 980L352 980L350 980L348 980L344 980L349 980L351 980L353 980L351 980L349 980L347 980L345 980L342 980L341 980L338 980L340 980L343 980L345 980L346 980L350 980L351 980L353 980L355 980L358 980L363 980L359 980L355 980L352 980L354 980L356 980L353 980L356 980L359 980L360 980L362 980L359 980L361 980L358 980L360 980L358 980L357 980L355 980L353 980L351 980L348 980L346 980L345 980L343 980L341 980L338 980L336 980L334 980L333 980L328 980L324 980L321 980L319 980L314 980L312 980L309 980L307 980L306 980L303 980L301 980L299 980L295 980L294 980L291 980L289 980L286 980L282 980L280 980L279 980L280 980L279 980L281 980L279 980L276 980L279 980L277 980L275 980L272 980L269 980L265 980L261 980L256 980L249 980L243 980L249 980L244 980L241 980L235 980L230 980L221 980L212 980L208 980L202 980L200 980L197 980L195 980L191 980L182 980L175 980L170 980L168 980L164 980L162 980L157 980L148 980L146 980L143 980L139 980L137 980L134 980L131 980L125 980L121 980L119 980L116 980L119 980L117 980L114 980L109 980L104 980L102 980L99 980L95 980L91 980L99 980L95 980L89 980L84 980L82 980L77 980L80 980L76 980L72 980L65 980L62 980L58 980L53 980L47 980L43 980L40 980L36 980L34 980L32 980L25 980L21 980L12 980L4 980L-0 980L-5 980L-11 980L-17 980L-19 980L-23 980L-25 980L-27 980L-30 980L-36 980L-40 980L-44 980L-47 980L-55 980L-58 980L-62 980L-64 980L-66 980L-70 980L-72 980L-70 980L-67 980L-65 980L-69 980L-70 980L-68 980L-72 980L-74 980L-77 980L-79 980L-82 980L-84 980L-86 980L-88 980L-93 980L-96 980L-99 980L-101 980L-103 980L-105 980L-107 980L-109 980L-112 980L-108 980L-106 980L-104 980L-107 980L-109 980L-111 980L-112 980L-111 980L-107 980L-105 980L-106 980L-111 980L-115 980L-118 980L-121 980L-124 980L-127 980L-130 980L-135 980L-132 980L-130 980L-132 980L-133 980L-135 980L-134 980L-131 980L-129 980L-126 980L-125 980L-121 980L-117 980L-114 980L-111 980L-113 980L-118 980L-124 980L-128 980L-129 980L-131 980L-133 980L-135 980L-133 980L-135 980L-137 980L-139 980L-141 980L-144 980L-146 980L-148 980L-149 980L-147 980L-142 980L-136 980L-133 980L-130 980L-128 980L-126 980L-123 980L-120 980L-122 980L-124 980L-127 980L-125 980L-123 980L-121 980L-124 980L-125 980L-127 980L-129 980L-131 980L-133 980L-135 980L-138 980L-136 980L-134 980L-131 980L-129 980L-126 980L-123 980L-120 980L-118 980L-116 980L-112 980L-114 980L-111 980L-107 980L-104 980L-100 980L-97 980L-94 980L-93 976L-92 971L-90 967L-88 960L-86 956L-85 950L-84 947L-82 946L-79 943L-75 941L-70 937L-68 934L-66 931L-65 923L-62 915L-60 909L-57 906L-56 902L-53 900L-46 900L-37 897L-29 892L-27 890L-24 886L-20 881L-12 875L-8 872L-2 863L2 855L5 851L7 846L9 842L10 835L10 832L8 827L7 826L7 824L8 820L8 813L10 802L13 794L21 783L22 778L24 771L24 768L28 763L32 758L38 751L39 749L43 745L51 742L58 738L66 733L71 730L73 725L77 716L81 707L85 695L88 682L89 680L92 679L94 679L96 678L98 676L100 677L99 682L101 685L104 690L109 695L113 698L118 699L124 698L128 698L130 697L131 699L135 700L138 699L141 697L142 695L143 697L144 702L147 703L148 704L152 704L156 705L159 706L161 706L165 704L168 701L170 700L172 696L174 695L176 693L180 691L184 689L188 691L190 691L191 689L192 686L194 684L196 682L200 680L203 679L207 678L212 679L218 679L224 680L229 681L232 678L234 677L240 678L245 678L250 676L260 677L271 677L274 678L276 680L282 683L284 684L287 683L294 680L301 678L306 677L307 674L311 673L313 675L322 677L327 677L329 676L328 673L333 673L337 675L341 679L344 679L349 678L358 678L363 676L368 672L370 671L376 669L381 667L384 668L383 671L384 673L385 672L385 670L387 670L389 670L391 671L391 676L394 681L393 684L395 685L397 684L398 681L402 680L406 677L408 676L408 679L409 682L406 686L402 693L399 695L397 697L396 699L396 701L396 705L398 710L400 712L401 713L405 717L405 720L406 722L406 726L407 728L404 734L402 738L398 743L395 747L388 752L387 753L386 755L385 757L385 759L387 765L390 769L392 771L397 770L397 772L397 775L399 775L402 772L404 774L405 779L407 781L406 783L408 784L412 785L414 787L417 788L422 791L426 794L428 795L435 796L442 794L445 794L449 797L451 797L455 798L461 800L462 801L465 805L467 806L473 808L479 809L481 812L482 816L482 821L483 825L484 830L486 833L488 836L490 838L495 841L502 842L508 843L513 845L518 847L523 849L527 852L529 854L534 857L538 862L543 867L548 871L551 872L554 872L560 868L562 866L568 858L569 853L570 850L570 846L569 843L567 840L566 835L565 828L565 822L566 819L568 816L572 810L576 805L584 800L588 800L590 799L594 795L595 795L598 797L604 797L607 798L611 801L616 803L619 805L622 807L624 812L623 816L627 819L632 821L637 822L639 823L642 826L644 827L651 828L655 828L659 829L660 830L662 832L664 837L664 839L666 843L669 843L674 842L679 841L685 843L690 845L696 847L705 850L711 855L713 856L717 856L719 859L724 860L730 861L735 865L738 867L740 868L742 868L744 867L747 866L750 864L757 858L759 857L762 857L763 856L765 853L766 852L769 852L776 850L769 853L772 854L774 853L778 853L779 849L781 849L787 853L793 852L796 852L799 857L794 853L794 855L792 858L794 860L796 860L797 862L798 864L800 863L801 861L800 859L802 860L806 864L807 865L812 864L817 863L818 866L822 864L827 865L832 864L837 860L841 856L843 853L847 844L850 836L853 824L855 818L857 814L858 811L859 809L860 806L862 802L864 799L868 788L871 784L872 777L875 772L877 770L878 768L879 766L879 759L879 757L879 753L881 748L881 746L881 743L880 738L882 730L882 728L883 725L883 721L883 716L884 713L886 710L888 706L888 703L888 702L887 699L885 701L884 703L882 704L881 706L880 708L878 709L875 707L872 704L871 702L869 702L868 703L862 708L857 716L856 717L851 720L847 721L840 723L836 723L833 724L829 722L826 720L824 717L822 712L820 709L815 707L806 701L804 700L798 699L791 699L789 701L788 709L787 711L786 715L783 717L782 715L777 716L770 718L768 719L760 715L758 713L756 711L756 707L755 705L755 702L753 701L751 702L750 702L747 701L742 698L738 697L736 701L734 702L732 702L733 699L727 699L723 700L721 700L719 699L721 698L723 697L730 697L732 696L734 694L737 692L735 691L725 691L717 690L715 691L715 688L717 687L722 686L722 683L719 681L717 680L715 679L715 676L714 672L713 671L716 669L717 664L717 661L716 661L711 658L708 656L705 654L703 655L700 653L698 652L698 648L700 649L700 646L699 643L700 641L703 641L704 643L705 645L704 647L705 649L706 648L708 649L710 649L715 648L713 647L711 646L710 644L709 641L709 639L712 637L715 634L713 632L710 632L711 629L712 627L709 623L709 620L711 618L714 615L712 614L704 614L701 615L696 616L696 614L697 610L698 604L699 600L702 599L705 594L711 588L717 588L720 587L723 587L724 589L727 591L733 591L735 589L733 586L736 585L738 586L738 588L737 590L745 589L752 590L755 590L760 590L760 588L758 587L756 585L759 583L761 582L771 581L778 580L768 577L765 576L762 573L761 571L761 568L761 566L762 564L766 564L772 566L779 567L787 566L797 570L806 570L807 569L809 564L814 560L820 556L823 552L827 550L833 548L838 545L847 546L853 547L857 548L861 548L864 545L867 547L867 549L867 551L869 554L870 556L874 559L879 557L881 558L883 566L885 568L887 570L889 569L891 568L894 571L895 573L899 576L904 577L906 579L912 582L914 581L918 579L922 578L926 577L932 581L934 581L937 582L939 582L946 578L949 576L951 575L953 574L959 570L961 567L965 562L966 559L966 557L966 555L965 550L964 543L963 536L962 533L957 531L956 528L952 524L946 522L941 516L937 513L935 511L929 504L926 499L921 493L916 487L914 486L909 484L906 483L900 475L898 475L896 475L893 473L892 471L891 468L889 466L885 463L879 461L879 459L883 458L882 455L880 454L883 453L885 455L887 457L889 458L897 456L897 453L896 451L897 449L900 446L902 441L903 439L904 442L907 439L909 439L910 439L912 439L909 435L905 431L903 431L900 427L899 424L901 424L903 425L906 423L910 424L913 424L912 423L912 420L915 419L918 419L924 416L927 416L928 414L927 412L926 410L923 409L921 412L916 412L914 412L916 410L917 410L914 409L913 411L908 413L900 412L895 412L891 416L889 416L886 416L884 417L881 420L879 418L877 418L875 419L872 420L867 420L864 420L856 425L854 430L852 431L849 432L853 429L854 427L853 424L850 428L848 428L846 429L846 432L847 434L848 437L850 442L855 449L857 452L859 453L860 453L863 452L868 453L869 452L871 451L873 451L875 452L878 453L877 456L876 457L875 459L875 462L872 462L869 462L866 462L864 460L863 459L861 458L859 459L857 462L854 463L853 466L850 465L847 465L843 467L841 471L838 474L835 475L832 474L830 473L826 469L827 467L827 466L828 460L827 458L826 454L823 452L821 452L814 446L812 446L809 446L807 444L812 440L817 436L819 436L822 435L826 432L825 430L824 429L822 429L818 427L817 426L812 426L810 426L804 427L801 425L795 421L793 420L792 420L793 419L795 418L791 416L789 416L787 414L786 413L788 414L792 415L796 415L801 417L804 414L800 415L796 413L794 412L793 410L792 409L792 407L791 404L789 401L788 400L787 398L789 401L789 403L791 405L791 410L791 412L789 412L787 411L785 411L785 408L782 411L778 411L772 412L772 414L771 416L771 419L769 422L765 428L761 429L760 430L756 430L755 432L755 434L757 436L758 441L758 443L758 445L758 451L758 453L757 455L753 456L748 457L748 454L748 452L746 450L745 452L746 455L745 457L745 460L745 462L746 464L743 468L743 470L744 480L743 485L743 487L744 494L742 497L739 496L736 497L734 501L732 503L732 508L733 517L732 518L726 525L729 527L730 529L733 533L737 538L737 541L737 544L739 548L742 553L745 556L752 560L758 563L761 564L760 567L760 569L759 571L755 572L745 568L742 568L740 569L737 571L733 570L728 571L726 575L723 580L716 583L712 585L705 592L702 596L699 598L700 596L701 594L701 591L703 588L705 587L711 584L713 581L708 581L703 582L700 581L698 582L697 579L696 577L693 575L686 573L682 572L678 570L676 571L671 574L669 574L666 572L663 573L660 576L657 578L654 578L650 578L650 580L652 583L651 585L651 587L655 587L658 589L659 592L660 595L658 593L657 591L655 590L652 588L650 588L648 589L650 593L652 594L653 598L652 600L649 598L647 592L642 591L642 595L646 600L641 599L640 596L640 592L636 590L633 588L632 585L634 582L632 583L630 584L628 585L628 587L628 589L627 591L625 595L625 597L629 604L630 609L631 610L633 612L635 616L636 618L636 621L634 623L632 622L633 620L630 617L629 617L627 619L628 621L628 623L629 625L631 625L628 627L625 628L622 628L621 628L622 630L624 631L629 633L631 635L633 635L635 639L639 641L641 645L644 646L646 647L647 651L647 656L647 660L647 663L645 664L643 661L640 658L638 654L636 653L634 654L629 655L627 656L627 658L628 659L628 661L628 664L631 665L633 667L634 668L634 670L629 671L627 672L626 669L624 668L623 667L621 666L620 665L619 666L619 670L621 673L623 681L624 685L624 688L623 691L624 694L625 697L623 696L621 694L619 690L618 687L614 687L611 692L611 696L609 694L609 690L607 683L605 681L605 679L602 680L601 683L601 685L600 687L598 683L595 677L595 674L598 671L598 669L596 664L594 662L592 661L592 658L591 656L589 655L593 651L596 647L598 647L600 647L602 645L604 643L606 643L611 647L617 650L620 652L622 654L624 654L624 652L628 652L630 650L628 648L626 647L623 647L622 645L619 643L616 641L615 642L612 643L607 641L604 642L602 642L599 643L597 643L596 641L596 639L595 642L592 642L591 638L590 634L589 631L587 630L587 628L590 627L593 628L594 627L594 624L591 624L588 625L587 623L585 621L584 619L582 617L581 611L580 609L578 607L579 605L578 603L577 598L572 594L571 592L570 591L570 589L572 589L572 588L571 584L572 580L574 576L575 572L576 568L576 566L576 563L577 560L579 558L580 554L578 552L576 552L573 550L572 547L569 542L564 539L565 537L563 538L559 535L556 532L550 527L545 526L539 522L534 521L536 520L538 521L543 523L548 526L547 525L545 523L540 518L536 516L532 510L525 508L521 505L518 505L515 506L514 506L511 504L511 501L509 499L505 496L502 493L495 485L493 483L495 483L498 482L501 483L499 481L496 479L490 473L488 470L487 466L487 462L486 459L481 454L479 452L476 450L474 450L473 452L473 455L470 460L469 462L467 464L465 464L462 459L460 456L459 454L459 452L457 445L459 443L461 442L462 441L459 437L455 438L450 436L448 438L446 440L443 440L440 442L437 443L435 444L436 442L432 443L430 444L430 446L429 450L431 451L433 456L436 458L436 460L433 463L432 462L431 465L432 473L435 478L437 481L441 485L446 487L455 495L460 497L461 498L464 503L467 509L469 518L471 523L475 528L483 536L489 541L495 545L500 546L506 546L511 547L513 547L515 548L516 550L512 553L510 555L509 558L511 560L517 563L522 566L527 569L532 571L535 574L538 577L542 580L546 583L547 585L552 590L554 594L554 597L552 600L551 602L550 604L548 604L546 601L543 592L536 591L533 589L532 586L529 585L527 587L524 590L521 595L517 602L517 605L518 608L522 610L525 613L526 616L526 622L526 626L525 628L522 628L519 629L516 631L514 634L514 640L513 642L508 647L505 651L505 653L503 655L497 655L496 653L496 649L498 646L500 645L502 640L502 636L503 635L505 633L508 632L509 627L507 625L507 622L506 616L504 608L503 601L502 598L500 596L496 596L494 595L488 590L488 588L489 586L488 584L488 581L487 579L485 578L482 578L479 578L478 579L479 576L476 573L473 573L472 573L471 571L468 564L465 561L462 560L458 559L456 558L452 559L451 558L448 554L443 552L439 547L434 542L431 539L426 535L422 529L419 527L414 525L412 526L410 525L412 524L411 522L406 516L403 514L402 512L399 510L397 510L397 507L397 505L396 504L394 499L391 495L389 486L388 484L385 482L378 479L368 473L366 473L361 471L357 471L353 473L347 478L343 484L341 485L336 487L331 488L326 490L324 491L317 497L314 499L313 502L311 503L309 504L305 505L301 507L299 506L294 506L292 503L286 501L285 498L282 498L281 497L279 496L278 495L276 495L274 495L272 496L271 495L266 493L263 492L261 489L257 488L256 490L254 491L249 494L243 497L241 500L238 504L238 507L238 514L240 518L240 521L241 523L240 524L238 527L239 528L239 533L237 536L234 538L227 541L220 544L217 548L211 549L206 549L199 551L196 551L192 555L190 557L192 558L193 561L190 563L189 563L184 570L180 576L178 578L176 582L172 591L172 594L174 604L176 607L177 610L181 613L181 615L180 616L178 618L173 621L171 624L171 627L170 628L170 632L169 635L169 638L171 642L169 643L168 642L162 641L157 645L156 648L155 656L153 660L149 658L147 657L145 658L144 659L142 660L140 659L136 658L134 657L131 658L128 657L124 656L120 656L115 656L113 658L110 662L105 661L101 663L100 664L99 668L98 671L97 670L97 672L95 673L90 671L88 668L84 664L83 661L82 658L82 656L79 655L79 653L80 649L81 648L79 650L77 646L70 639L70 637L69 638L64 638L60 639L53 643L51 643L47 641L41 639L39 639L36 640L34 640L33 641L33 637L35 630L34 625L35 621L34 617L33 615L34 609L34 605L33 601L36 602L35 600L33 600L29 601L27 601L27 598L26 595L29 594L30 593L31 591L30 588L31 586L33 584L31 585L28 590L28 593L26 593L24 594L22 593L22 591L22 586L22 582L23 578L23 576L24 574L27 570L29 563L31 555L30 553L30 551L32 541L33 537L33 532L33 529L33 527L33 525L31 522L30 514L30 511L29 510L28 508L28 506L30 503L28 503L28 498L30 495L31 493L29 493L30 491L30 489L29 488L29 485L29 483L26 484L25 482L26 479L24 477L23 476L22 475L21 473L21 471L22 467L23 466L27 463L31 463L33 463L35 461L38 460L38 458L38 456L40 454L42 452L45 452L47 450L49 452L51 451L53 453L55 456L59 457L62 456L67 456L69 456L74 456L76 456L81 455L84 457L90 458L94 460L99 461L104 463L108 463L113 462L116 462L118 462L121 462L124 464L131 467L133 465L139 467L143 470L146 471L149 471L152 470L156 469L159 466L162 453L164 446L166 439L167 436L169 436L168 433L166 435L168 422L169 418L171 413L173 415L175 418L176 420L177 426L178 428L179 429L178 426L177 418L176 416L175 414L169 409L169 406L171 407L172 408L172 406L171 403L171 395L171 392L169 391L166 390L159 385L156 380L154 376L153 374L154 369L153 367L151 365L152 364L154 363L156 363L158 365L155 362L148 362L146 361L145 358L147 356L145 355L142 354L140 354L141 352L138 351L136 351L134 350L133 348L131 348L128 347L126 345L119 342L115 342L112 342L111 342L110 340L109 338L104 335L107 334L109 333L108 330L106 329L107 327L109 328L112 328L111 327L109 326L107 325L103 325L102 323L103 320L106 318L115 316L119 317L122 317L125 315L126 314L131 314L135 316L139 322L141 324L146 321L153 322L154 324L155 323L156 321L158 323L165 324L165 322L163 318L163 306L160 302L158 297L157 293L157 291L160 291L162 292L167 291L169 292L169 295L169 298L170 300L171 302L175 302L179 303L183 304L191 307L194 306L197 304L202 304L199 303L196 301L196 300L198 295L207 291L213 291L219 289L223 286L225 283L227 282L226 280L227 266L228 264L229 262L231 261L234 259L240 259L245 258L247 258L256 254L262 251L265 251L266 251L270 251L272 252L276 253L279 252L281 253L283 253L281 252L279 250L275 251L272 249L270 249L269 248L267 246L269 245L273 245L276 246L282 250L284 250L282 248L280 247L279 246L283 246L282 244L278 239L280 236L281 234L284 232L288 228L290 225L292 221L295 210L296 209L297 207L299 208L303 207L309 203L311 200L313 198L320 196L324 195L330 196L334 196L339 196L341 198L342 200L344 201L347 201L346 200L344 198L344 195L345 193L347 190L349 190L355 190L363 191L366 196L365 198L366 199L368 197L368 195L371 196L372 201L373 197L372 193L373 190L374 188L380 189L385 189L387 191L392 198L394 199L396 200L393 198L387 190L385 188L383 188L381 187L380 185L380 177L378 175L376 175L375 175L374 173L378 172L380 171L380 169L379 167L377 164L375 160L374 155L374 153L372 150L374 150L374 145L373 142L368 139L364 136L364 127L364 125L363 120L363 115L363 107L365 107L368 108L371 110L373 110L373 107L375 104L377 103L380 104L381 106L381 103L382 97L379 96L377 96L375 100L373 104L370 105L368 106L366 104L364 103L364 101L367 96L370 93L373 93L376 93L382 93L385 93L387 91L391 85L394 82L399 81L404 79L403 81L402 83L404 87L404 89L404 93L403 94L401 99L401 104L401 110L403 112L405 113L411 114L413 116L412 119L412 121L410 122L408 123L404 120L402 122L401 128L400 132L397 132L395 132L398 135L396 136L394 138L392 140L390 142L391 144L392 146L392 149L392 151L389 153L389 155L391 155L393 157L393 159L394 163L397 164L398 165L399 167L400 170L398 172L397 173L402 173L403 176L406 175L413 180L417 178L419 182L418 184L414 187L415 189L420 190L425 192L431 188L432 187L438 187L439 186L441 184L443 182L446 179L450 180L452 181L455 182L457 186L463 191L468 191L470 195L471 200L472 202L474 203L478 205L482 207L484 208L484 206L484 202L480 201L476 200L474 200L472 200L471 198L472 196L470 194L470 192L474 195L477 198L480 199L486 196L492 195L497 193L503 192L508 191L511 190L513 190L515 188L517 185L520 182L526 181L529 179L533 177L539 176L544 175L549 175L553 175L557 177L561 180L562 182L560 180L557 178L558 185L560 188L563 190L566 190L574 190L577 188L581 185L582 182L584 179L584 176L585 174L587 172L593 173L595 172L598 168L601 164L602 163L604 159L605 157L605 154L606 156L605 161L601 166L596 172L598 173L600 173L602 175L604 175L608 174L609 169L609 163L608 161L608 158L607 152L604 146L604 140L603 132L602 121L603 115L606 111L607 109L608 105L608 102L609 100L614 92L618 91L624 89L630 88L631 90L632 91L640 98L643 100L646 107L653 112L659 111L662 109L666 106L668 104L668 102L667 92L666 88L666 85L669 78L669 74L670 73L667 70L665 71L661 73L659 72L654 70L652 68L652 65L649 63L648 61L649 59L651 58L649 58L646 54L648 52L647 50L648 46L651 45L654 44L660 44L659 42L662 42L667 40L671 41L678 40L684 41L690 42L692 41L692 39L694 39L698 40L705 42L713 45L716 45L721 49L724 50L731 51L737 53L743 55L746 54L747 52L747 49L747 47L748 46L749 46L751 48L753 49L755 48L756 46L759 47L762 48L765 48L766 48L768 46L769 45L771 44L776 45L781 47L790 50L791 48L789 46L787 46L786 43L783 40L780 40L776 40L770 38L765 34L761 32L759 29L759 27L761 29L762 26L761 24L752 25L744 25L741 25L738 25L732 22L728 22L726 23L720 22L718 22L716 23L717 19L718 18L716 19L715 21L713 22L709 22L705 19L703 19L704 20L705 22L703 22L701 23L698 23L696 21L694 22L692 22L687 22L685 23L680 23L678 23L672 24L670 25L669 26L666 25L659 25L652 26L650 26L647 25L644 27L641 29L637 30L639 27L641 26L640 24L637 22L635 20L633 20L633 22L631 24L629 24L625 24L625 23L625 21L626 20L628 19L626 18L628 16L621 15L614 13L613 13L612 11L610 11L608 12L606 12L604 11L603 8L603 7L603 5L602 1L603 -1L604 -3L606 -7L606 -10L606 -12L606 -14L608 -14L607 -17L605 -21L604 -23L601 -25L602 -29L603 -32L603 -35L600 -37L599 -39L599 -42L599 -44L601 -47L607 -51L607 -54L611 -54L609 -56L609 -58L614 -59L616 -58L621 -59L625 -61L625 -63L624 -65L626 -65L626 -66L627 -66L630 -68L631 -70L635 -71L641 -75L644 -76L646 -76L652 -80L654 -80L655 -83L660 -86L663 -89L669 -93L672 -97L674 -99L675 -100L677 -100L679 -101L683 -102L687 -101L689 -101L690 -102L689 -104L692 -105L691 -107L689 -109L690 -112L690 -115L690 -119L688 -121L680 -125L677 -125L675 -128L676 -130L674 -130L671 -129L668 -130L666 -130L661 -130L657 -131L655 -131L652 -131L648 -130L646 -129L642 -131L639 -133L636 -132L634 -131L633 -133L631 -133L629 -130L629 -127L625 -127L626 -125L622 -125L622 -123L621 -121L617 -121L615 -121L614 -120L615 -119L614 -117L612 -119L613 -117L614 -114L611 -110L608 -108L606 -106L605 -104L606 -103L607 -102L608 -99L609 -96L611 -94L610 -92L606 -89L601 -86L595 -77L593 -76L588 -75L587 -73L583 -72L577 -71L575 -69L573 -67L571 -67L569 -68L569 -66L566 -67L565 -66L564 -64L559 -61L555 -61L556 -60L554 -60L552 -59L551 -58L549 -56L547 -55L545 -54L549 -54L548 -52L544 -50L542 -48L540 -49L538 -50L537 -51L537 -50L538 -47L537 -45L539 -44L538 -43L535 -41L533 -41L532 -39L529 -40L527 -41L526 -39L527 -36L529 -34L531 -33L529 -31L527 -27L527 -26L526 -23L526 -21L527 -18L525 -18L522 -19L523 -17L521 -15L521 -13L521 -10L522 -8L522 -6L522 -3L522 1L523 6L523 9L525 11L527 11L529 11L530 13L532 14L535 13L537 15L540 18L542 19L545 20L548 22L547 25L552 27L553 28L555 30L556 33L556 35L551 38L549 40L545 43L543 44L541 44L537 46L540 47L543 46L545 46L547 45L549 47L547 48L545 51L543 53L540 54L538 56L535 57L532 58L528 59L526 61L522 63L519 65L513 64L507 64L505 64L507 65L509 65L510 65L514 66L516 66L519 69L517 70L514 70L515 74L516 76L515 78L516 84L514 84L513 87L514 88L514 92L515 94L516 96L516 98L513 102L514 104L515 108L514 112L513 115L512 118L510 121L509 124L507 131L506 133L504 134L502 133L500 132L498 132L495 133L489 132L485 132L484 135L482 136L481 135L479 135L478 137L475 139L475 141L475 144L476 146L477 150L475 154L473 154L468 152L459 154L451 151L452 149L452 145L452 143L452 141L451 139L449 137L444 129L442 125L441 124L446 126L448 125L446 123L445 120L447 120L449 118L448 115L447 114L442 108L439 106L434 96L432 90L430 90L429 87L429 84L428 83L426 81L425 74L422 73L420 69L419 63L417 62L416 61L415 54L415 48L414 47L413 45L414 43L416 43L418 44L417 42L413 41L411 40L408 39L406 36L404 33L404 27L403 25L403 23L402 25L403 28L401 29L400 29L400 31L401 33L400 36L397 41L396 43L394 42L392 43L390 43L389 42L386 39L387 42L386 43L381 45L382 47L381 48L378 49L374 53L367 60L363 61L360 63L358 63L355 65L348 66L343 65L339 65L338 63L338 61L336 61L335 63L332 62L332 60L334 59L332 58L330 57L328 57L322 53L320 52L315 49L313 46L311 43L312 40L312 36L318 37L322 40L324 38L327 37L322 38L321 37L318 35L319 33L319 30L319 28L321 27L324 25L326 24L328 23L325 23L323 24L320 26L317 27L315 27L312 28L310 30L308 31L305 30L304 28L305 23L306 20L307 18L309 18L310 16L312 17L316 19L317 17L320 17L324 15L321 15L319 15L317 15L315 13L320 9L321 8L322 6L322 4L326 1L329 -0L330 1L330 5L330 7L332 1L333 -0L337 -1L335 -2L326 -1L323 1L322 2L319 4L318 6L318 8L316 9L314 9L312 12L311 14L308 15L306 16L305 18L304 17L304 15L304 12L305 11L306 9L305 7L306 6L308 7L311 7L314 6L312 5L309 5L307 3L305 0L304 -3L312 -7L313 -9L310 -7L306 -7L304 -9L302 -11L302 -15L302 -17L302 -19L303 -20L305 -20L307 -19L311 -19L320 -20L326 -18L328 -18L331 -20L335 -20L337 -18L338 -17L338 -15L340 -14L339 -18L344 -19L349 -20L346 -21L345 -23L347 -26L345 -25L344 -23L344 -21L342 -20L338 -20L335 -21L332 -21L332 -23L330 -23L329 -20L327 -20L322 -21L314 -21L310 -20L308 -21L304 -23L302 -25L301 -29L305 -30L306 -30L308 -31L305 -33L304 -35L302 -36L300 -38L300 -40L301 -42L304 -42L311 -42L317 -40L321 -38L329 -38L334 -40L328 -39L323 -40L314 -42L311 -43L307 -43L305 -44L304 -46L305 -50L306 -50L309 -49L310 -51L312 -53L315 -55L319 -56L321 -55L325 -54L332 -55L334 -56L329 -56L326 -55L323 -55L324 -57L325 -58L326 -60L327 -61L329 -61L332 -61L335 -61L339 -60L345 -59L349 -57L352 -58L349 -59L350 -61L355 -62L360 -62L353 -63L347 -62L344 -64L342 -64L340 -63L336 -63L336 -65L338 -68L340 -70L347 -71L351 -73L354 -73L356 -73L360 -72L362 -69L364 -68L370 -64L365 -70L363 -72L362 -74L362 -76L364 -77L370 -78L371 -80L368 -81L366 -82L366 -83L370 -86L372 -86L375 -87L380 -85L379 -82L380 -81L383 -84L387 -84L389 -85L390 -85L393 -82L395 -81L395 -78L397 -79L399 -80L402 -80L406 -79L408 -79L409 -81L409 -84L413 -85L416 -86L418 -87L421 -88L420 -90L418 -90L420 -92L423 -93L420 -95L419 -94L416 -93L413 -92L415 -89L413 -87L408 -85L402 -83L397 -81L394 -82L394 -83L392 -87L390 -87L388 -88L389 -90L391 -92L394 -93L395 -95L397 -98L401 -100L407 -107L412 -108L414 -111L417 -111L420 -113L422 -113L425 -115L428 -116L423 -116L421 -115L421 -117L422 -119L425 -121L431 -124L438 -126L439 -125L440 -123L444 -123L448 -126L452 -130L450 -129L448 -128L444 -126L443 -126L441 -128L439 -128L437 -132L439 -135L440 -137L442 -139L447 -144L449 -146L451 -148L454 -147L454 -149L451 -151L456 -153L462 -153L467 -153L469 -154L472 -155L474 -156L468 -156L464 -155L461 -155L457 -155L456 -161L457 -164L459 -164L459 -167L461 -168L464 -169L467 -171L470 -170L473 -170L468 -172L468 -174L471 -175L475 -178L476 -179L478 -179L481 -180L483 -180L486 -180L489 -181L495 -180L501 -180L499 -182L490 -183L485 -183L483 -183L485 -185L489 -189L493 -191L496 -191L499 -188L501 -188L504 -184L504 -187L506 -189L503 -189L500 -190L498 -192L498 -193L499 -195L499 -196L494 -194L491 -194L490 -196L490 -198L495 -202L496 -202L499 -202L501 -201L503 -201L505 -201L500 -203L500 -205L503 -206L506 -207L510 -207L513 -209L515 -203L517 -199L518 -202L520 -203L518 -206L516 -210L520 -213L525 -213L529 -211L531 -211L534 -211L538 -212L541 -213L543 -213L541 -214L536 -214L530 -214L524 -215L523 -217L524 -218L525 -219L530 -221L534 -221L539 -223L541 -225L542 -229L545 -231L553 -233L553 -235L553 -237L555 -240L556 -241L558 -240L560 -238L563 -237L567 -236L565 -238L563 -240L563 -241L566 -242L568 -242L570 -243L570 -245L574 -248L583 -249L583 -244L582 -241L582 -238L584 -240L587 -247L589 -249L591 -251L594 -252L595 -252L597 -250L595 -245L596 -243L594 -241L590 -236L593 -236L598 -241L603 -240L602 -242L600 -243L599 -245L600 -249L601 -251L605 -251L608 -251L611 -250L613 -253L616 -253L619 -251L623 -249L626 -247L625 -252L623 -254L620 -255L616 -258L615 -259L619 -260L623 -259L627 -260L631 -260L633 -259L635 -260L640 -260L643 -260L645 -260L646 -258L647 -254L649 -251L651 -250L653 -250L652 -252L652 -256L659 -260L663 -260L666 -260L671 -260L673 -260L670 -260L674 -260L678 -260L680 -260L685 -260L687 -260L689 -260L691 -260L695 -260L698 -260L693 -260L689 -260L687 -257L684 -255L684 -253L688 -252L692 -255L693 -258L698 -260L703 -260L708 -260L713 -260L716 -260L714 -260L715 -260L714 -258L722 -260L723 -260L725 -260L728 -260L732 -260L727 -260L733 -260L736 -260L744 -260L748 -260L746 -260L740 -260L745 -260L744 -257L744 -255L744 -253L746 -256L749 -259L750 -260L752 -260L755 -260L762 -260L764 -260L766 -260L772 -260L773 -260L778 -260L780 -260L783 -260L782 -258L787 -258L790 -257L796 -253L797 -251L796 -249L787 -248L783 -246L777 -245L770 -246L763 -247L755 -248L756 -247L763 -245L771 -242L771 -240L771 -238L772 -236L774 -235L778 -235L780 -234L782 -238L785 -238L786 -235L787 -236L789 -236L792 -236L795 -235L798 -235L806 -232L807 -232L810 -233L812 -235L814 -236L816 -235L815 -238L823 -236L827 -234L834 -232L835 -230L833 -228L830 -228L825 -230L819 -231L818 -230L819 -229L822 -227L823 -225L828 -225L833 -224L835 -224L834 -222L840 -223L842 -223L843 -221L843 -219L841 -215L838 -214L837 -213L841 -213L843 -214L846 -218L853 -218L858 -218L860 -218L865 -216L870 -215L873 -215L876 -215L878 -216L883 -214L889 -213L896 -210L903 -207L910 -203L917 -200L924 -197L929 -192L935 -188L937 -186L941 -185L944 -185L951 -181L958 -177L963 -176L962 -178L961 -179L964 -178L967 -175L970 -172L973 -169L976 -168L978 -167L980 -166L984 -165L986 -157L987 -155L987 -152L990 -151L991 -150L991 -148L990 -142L988 -140L982 -135L975 -129L967 -126L960 -124L952 -122L946 -121L940 -121L935 -121L926 -122L921 -124L915 -127L909 -128L905 -129L898 -130L890 -132L882 -133L879 -134L874 -137L869 -140L865 -139L863 -139L861 -141L857 -144L852 -144L849 -145L846 -146L844 -146L838 -149L835 -151L832 -154L834 -156L828 -157L823 -158L819 -159L814 -159L816 -158L820 -158L822 -156L826 -154L825 -152L829 -149L833 -146L834 -145L839 -144L840 -142L840 -139L843 -138L845 -137L848 -136L847 -135L845 -134L843 -133L847 -133L852 -131L857 -130L862 -126L868 -121L870 -118L870 -116L869 -114L868 -108L867 -106L864 -105L867 -101L870 -98L873 -92L873 -90L874 -87L876 -85L874 -84L875 -79L878 -76L883 -73L885 -73L889 -74L892 -72L898 -68L901 -63L908 -60L913 -59L919 -57L924 -59L929 -60L931 -62L931 -64L929 -68L929 -71L927 -72L925 -73L919 -73L917 -73L915 -74L912 -76L907 -82L905 -84L903 -87L903 -90L905 -90L907 -91L909 -96L911 -97L913 -97L920 -94L924 -91L929 -87L931 -86L933 -86L936 -86L938 -84L948 -82L952 -79L957 -77L961 -77L962 -79L966 -82L969 -83L973 -82L972 -86L970 -89L968 -91L963 -96L961 -99L960 -102L961 -104L962 -106L967 -108L971 -110L975 -112L978 -116L980 -116L985 -117L993 -119L999 -123L1005 -128L1007 -130L1009 -129L1012 -128L1014 -126L1018 -126L1022 -126L1026 -125L1032 -122L1034 -120L1032 -118L1036 -118L1038 -117L1040 -116L1041 -114L1043 -113L1043 -114L1043 -119L1045 -124L1047 -126L1050 -131L1049 -135L1049 -139L1049 -141L1047 -144L1043 -146L1038 -147L1037 -149L1037 -151L1039 -154L1042 -160L1046 -169L1046 -171L1046 -174L1046 -177L1045 -179L1038 -183L1031 -188L1029 -189L1032 -190L1037 -187L1043 -185L1045 -185L1054 -185L1062 -185L1071 -183L1078 -181L1083 -175L1088 -170L1092 -166L1092 -162L1087 -162L1083 -162L1077 -161L1070 -161L1067 -159L1059 -154L1058 -152L1059 -150L1063 -148L1071 -145L1074 -139L1077 -136L1079 -135L1080 -134L1084 -134L1087 -133L1089 -133L1092 -133L1100 -134L1107 -135L1110 -136L1111 -138L1112 -145L1114 -147L1115 -150L1115 -151L1115 -153L1122 -155L1129 -156L1133 -155L1134 -156L1132 -159L1130 -161L1133 -160L1135 -160L1139 -160L1146 -162L1154 -165L1160 -167L1163 -168L1168 -171L1171 -172L1176 -172L1180 -172L1186 -174L1193 -176L1196 -175L1198 -173L1196 -171L1198 -170L1200 -170L1202 -171L1206 -172L1207 -173L1204 -176L1201 -177L1200 -177L1206 -180L1213 -182L1220 -185L1227 -186L1235 -186L1240 -186L1238 -185L1233 -185L1229 -184L1227 -183L1230 -183L1230 -181L1228 -178L1226 -176L1229 -173L1229 -170L1228 -169L1225 -170L1223 -169L1218 -168L1217 -166L1219 -166L1222 -166L1229 -165L1233 -165L1235 -165L1238 -165L1240 -166L1241 -165L1244 -162L1247 -163L1248 -167L1253 -170L1258 -172L1263 -172L1267 -174L1270 -174L1274 -173L1280 -172L1286 -171L1290 -170L1296 -172L1300 -175L1300 -178L1300 -177L1300 -179L1300 -181L1300 -177L1300 -173L1300 -169L1300 -165L1300 -161L1300 -163L1300 -165L1300 -168L1300 -171L1300 -175L1300 -178L1300 -182L1300 -192L1300 -196L1300 -198L1300 -202L1300 -199L1300 -196L1300 -192L1300 -190L1300 -186L1300 -183L1300 -181L1300 -179L1300 -176L1300 -175L1300 -170L1300 -168L1300 -164L1300 -161L1300 -159L1300 -157L1300 -153L1300 -150L1300 -157L1300 -164L1300 -167L1300 -172L1300 -177L1300 -182L1300 -184L1300 -185L1300 -187L1300 -189L1300 -191L1300 -188L1300 -190L1300 -192L1300 -195L1300 -200L1300 -202L1300 -204L1300 -208L1300 -213L1300 -220L1300 -222L1300 -224L1300 -227L1300 -230L1300 -232L1300 -236L1300 -239L1300 -242L1300 -246L1300 -250L1300 -255L1300 -260L1300 -252L1300 -250L1300 -245L1300 -242L1300 -239L1300 -237L1300 -231L1300 -228L1300 -226L1300 -220L1300 -216L1300 -206L1300 -203L1300 -201L1300 -198L1300 -187L1300 -178L1300 -175L1300 -169L1300 -167L1300 -164L1300 -161L1300 -159L1300 -156L1300 -151L1300 -149L1300 -144L1300 -141L1300 -138L1300 -135L1300 -132L1300 -129L1300 -127L1300 -125L1300 -117L1300 -109L1300 -107L1300 -102L1300 -100L1300 -98L1300 -96L1300 -99L1300 -101L1300 -103L1300 -106L1300 -104L1300 -102L1300 -100L1300 -98L1300 -94L1300 -92L1300 -90L1300 -87L1300 -89L1300 -94L1300 -99L1300 -102L1300 -106L1300 -109L1300 -116L1300 -118L1300 -122L1300 -125L1300 -127L1300 -131L1300 -133L1300 -136L1300 -140L1300 -143L1300 -146L1300 -153L1300 -155L1300 -158L1300 -160L1300 -157L1300 -154L1300 -148L1300 -144L1300 -140L1300 -129L1300 -125L1300 -122L1300 -120L1300 -119L1300 -121L1300 -123L1300 -128L1300 -131L1300 -136L1300 -141L1300 -144L1300 -148L1300 -156L1300 -158L1300 -161L1300 -163L1300 -165L1300 -167L1300 -165L1300 -167L1300 -175L1300 -178L1300 -181L1300 -184L1300 -186L1300 -197L1300 -199L1300 -204L1300 -207L1300 -210L1300 -216L1300 -222L1300 -226L1300 -230L1300 -232L1300 -233L1300 -239L1300 -244L1300 -246L1300 -247L1300 -249L1300 -251L1300 -254L1300 -259L1300 -257L1300 -255L1300 -253L1300 -251L1300 -246L1300 -241L1300 -237L1300 -233L1300 -231L1300 -228L1300 -225L1300 -224L1300 -220L1300 -218L1300 -215L1300 -213L1300 -215L1300 -217L1300 -222L1300 -224L1300 -228L1300 -233L1300 -237L1300 -241L1300 -243L1300 -246L1300 -242L1300 -240L1300 -242L1300 -245L1300 -247L1300 -250L1300 -253L1300 -250L1300 -248L1300 -245L1300 -243L1300 -239L1300 -236L1300 -232L1300 -230L1300 -228L1300 -226L1300 -222L1300 -218L1300 -213L1300 -210L1300 -207L1300 -205L1300 -202L1300 -199L1300 -196L1300 -193L1300 -196L1300 -197L1300 -201L1300 -207L1300 -204L1300 -201L1300 -197L1300 -193L1300 -189L1300 -187L1300 -186L1300 -183L1300 -185L1300 -187L1300 -189L1300 -192L1300 -196L1300 -199L1300 -202L1300 -209L1300 -212L1300 -217L1300 -222L1300 -224L1300 -227L1300 -232L1300 -235L1300 -241L1300 -245L1300 -246L1300 -248L1300 -251L1300 -254L1300 -259L1300 -256L1300 -255L1300 -249L1300 -243L1300 -239L1300 -235L1300 -238L1300 -241L1300 -243L1300 -245L1300 -249L1300 -252L1300 -254L1300 -256L1300 -258L1300 -260L1300 -258L1300 -256L1300 -254L1300 -252L1300 -255L1300 -259L1300 -255L1300 -251L1300 -249L1300 -247L1300 -244L1300 -242L1300 -235L1300 -232L1300 -229L1300 -226L1300 -224L1300 -221L1300 -223L1300 -225L1300 -227L1300 -232L1300 -234L1300 -237L1300 -239L1300 -241L1300 -243L1300 -245L1300 -246L1300 -248L1300 -246L1300 -243L1300 -240L1300 -238L1300 -235L1300 -232L1300 -230L1300 -228L1300 -225L1300 -223L1300 -220L1300 -218L1300 -221L1300 -218L1300 -221L1300 -224L1300 -226L1300 -229L1300 -230L1300 -234L1300 -237L1300 -239L1300 -238L1300 -234L1300 -231L1300 -229L1300 -231L1300 -229L1300 -227L1300 -225L1300 -227L1300 -230L1300 -228L1300 -226L1300 -223L1300 -222L1300 -219L1300 -217L1300 -214L1300 -212L1300 -210L1300 -206L1300 -204L1300 -201L1300 -199L1300 -196L1300 -193L1300 -188L1300 -186L1300 -192L1300 -194L1300 -198L1300 -194L1300 -192L1300 -187L1300 -182L1300 -177L1300 -179L1300 -183L1300 -180L1300 -176L1300 -173L1300 -170L1300 -167L1300 -158L1300 -156L1300 -153L1300 -151L1300 -153L1300 -148L1300 -146L1300 -148L1300 -150L1300 -155L1300 -158L1300 -161L1300 -162L1300 -166L1300 -170L1300 -173L1300 -177L1300 -174L1300 -168L1300 -165L1300 -163L1300 -161L1300 -163L1300 -165L1300 -163L1300 -161L1300 -158L1300 -156L1300 -154L1300 -152L1300 -149L1300 -151L1300 -153L1300 -155L1300 -158L1300 -160L1300 -162L1300 -160L1300 -156L1300 -159L1300 -163L1300 -168L1300 -171L1300 -176L1300 -178L1300 -180L1300 -182L1300 -185L1300 -188L1300 -191L1300 -194L1300 -192L1300 -189L1300 -187L1300 -185L1300 -183L1300 -181L1300 -179L1300 -177L1300 -174L1300 -176L1300 -175L1300 -172L1300 -170L1300 -167L1300 -165L1300 -163L1300 -168L1300 -171L1300 -167L1300 -163L1300 -161L1300 -160L1300 -157L1300 -159L1300 -162L1300 -165L1300 -169L1300 -171L1300 -169L1300 -166L1300 -163L1300 -160L1300 -157L1300 -155L1300 -153L1300 -151L1300 -149L1300 -146L1300 -143L1300 -142L1300 -138L1300 -140L1300 -138L1300 -135L1300 -130L1300 -126L1300 -124L1300 -125L1300 -127L1300 -125L1300 -123L1300 -121L1300 -119L1300 -117L1300 -114L1300 -110L1300 -106L1300 -103L1300 -100L1300 -98L1300 -96L1300 -94L1300 -91L1300 -88L1300 -85L1300 -83L1300 -81L1300 -79L1300 -75L1300 -71L1300 -64L1300 -63L1300 -61L1300 -59L1300 -52L1300 -49L1300 -52L1300 -56L1300 -58L1300 -63L1300 -67L1300 -70L1300 -72L1300 -76L1300 -78L1300 -79L1300 -75L1300 -73L1300 -70L1300 -73L1300 -75L1300 -71L1300 -66L1300 -61L1300 -57L1300 -54L1300 -50L1300 -46L1300 -49L1300 -51L1300 -54L1300 -58L1300 -61L1300 -67L1300 -69L1300 -72L1300 -75L1300 -77L1300 -82L1300 -80L1300 -77L1300 -74L1300 -72L1300 -74L1300 -72L1300 -70L1300 -66L1300 -64L1300 -62L1300 -58L1300 -56L1300 -54L1300 -52L1300 -50L1300 -48L1300 -44L1300 -40L1300 -42L1300 -44L1300 -45L1300 -47L1300 -49L1300 -51L1300 -52L1300 -54L1300 -56L1300 -58L1300 -59L1300 -61L1300 -63L1300 -65L1300 -66L1300 -68L1300 -70L1300 -71L1300 -73L1300 -75L1300 -77L1300 -78L1300 -80L1300 -82L1300 -84L1300 -85L1300 -87L1300 -89L1300 -91L1300 -92L1300 -94L1300 -96L1300 -98L1300 -99L1300 -101L1300 -103L1300 -105L1300 -106L1300 -108L1300 -110L1300 -112L1300 -113L1300 -115L1300 -117L1300 -119L1300 -120L1300 -122L1300 -124L1300 -125L1300 -127L1300 -129L1300 -131L1300 -132L1300 -134L1300 -136L1300 -138L1300 -139L1300 -141L1300 -143L1300 -145L1300 -146L1300 -148L1300 -150L1300 -152L1300 -153L1300 -155L1300 -157L1300 -159L1300 -160L1300 -162L1300 -164L1300 -166L1300 -167L1300 -169L1300 -171L1300 -173L1300 -174L1300 -176L1300 -178L1300 -180L1300 -181L1296 -182L1286 -183L1277 -184L1267 -184L1258 -185L1248 -185L1239 -186L1229 -186L1220 -187L1211 -188L1201 -188L1192 -189L1182 -189L1173 -190L1163 -191L1154 -191L1145 -192L1135 -192L1126 -193L1116 -193L1107 -194L1097 -195L1088 -195L1078 -196L1069 -196L1060 -197L1050 -198L1041 -198L1031 -199L1022 -199L1012 -200L1003 -200L993 -201L984 -202L975 -202L965 -203L956 -203L946 -204L937 -204L927 -205L918 -206L908 -206L899 -207L890 -207L880 -208L871 -209L861 -209L852 -210L842 -210L833 -211L824 -211L814 -212L805 -213L795 -213L786 -214L776 -214L767 -215L757 -215L748 -216L739 -217L729 -217L720 -218L710 -218L701 -219L691 -220L682 -220L672 -221L663 -221L654 -222L644 -222L635 -223L625 -224L616 -224L606 -225L597 -225L587 -226L578 -227L569 -227L559 -228L550 -228L540 -229L531 -229L521 -230L512 -231L502 -231L493 -232L484 -232L474 -233L465 -234L455 -234L446 -235L436 -235L427 -236L417 -236L408 -237L399 -238L389 -238L380 -239L370 -239L361 -240L351 -240L342 -241L333 -242L323 -242L314 -243L304 -243L295 -244L285 -245L276 -245L266 -246L257 -246L248 -247L238 -247L229 -248L219 -249L210 -249L200 -250L191 -250L181 -251L172 -252L163 -252L153 -253L144 -253L134 -254L125 -254L115 -255L106 -256L96 -256L87 -257L78 -257L68 -258L59 -259L49 -259L40 -260L30 -260L21 -260L11 -260L2 -260L-7 -260L-17 -260L-26 -260L-36 -260L-45 -260L-55 -260L-64 -260L-73 -260L-83 -260L-92 -260L-102 -260L-111 -260L-121 -260L-130 -260L-140 -260L-149 -260L-158 -260L-168 -260L-177 -260L-187 -260L-196 -260L-206 -260L-215 -260L-225 -260L-234 -260L-243 -260L-253 -260L-262 -260L-272 -260L-281 -260L-291 -260L-300 -260ZM1155 435L1153 437L1151 437L1147 439L1143 441L1141 443L1139 444L1136 444L1133 444L1129 445L1127 445L1127 448L1126 447L1124 448L1125 451L1122 451L1121 454L1115 455L1112 455L1113 459L1114 460L1111 460L1109 459L1103 463L1100 464L1098 464L1093 465L1090 464L1089 467L1088 465L1086 464L1087 466L1087 468L1086 470L1084 471L1083 474L1082 476L1081 478L1079 481L1078 482L1077 484L1076 486L1074 484L1073 487L1070 488L1068 490L1067 492L1067 495L1071 497L1073 499L1075 501L1077 503L1079 506L1080 509L1081 515L1081 521L1084 514L1086 513L1085 515L1084 518L1082 522L1081 526L1081 529L1080 535L1081 537L1083 539L1084 542L1085 546L1086 548L1092 556L1094 561L1096 564L1097 568L1099 569L1101 571L1103 573L1107 578L1111 586L1113 588L1113 591L1114 594L1115 596L1120 603L1122 606L1126 610L1129 611L1132 611L1135 613L1136 614L1138 615L1139 617L1140 621L1135 619L1130 619L1127 619L1124 620L1122 621L1120 624L1119 631L1117 637L1117 640L1118 643L1117 645L1115 646L1114 652L1112 654L1112 651L1110 650L1108 651L1108 654L1106 658L1107 670L1108 678L1109 682L1110 686L1112 690L1113 693L1115 695L1120 698L1122 699L1128 700L1134 702L1137 704L1139 706L1142 712L1146 716L1154 723L1158 725L1164 727L1171 730L1179 730L1187 728L1194 727L1202 725L1209 723L1212 724L1210 725L1208 726L1209 727L1212 727L1214 726L1214 723L1213 716L1212 712L1212 710L1211 702L1211 695L1211 692L1212 685L1212 682L1211 678L1212 675L1212 672L1213 669L1212 666L1211 664L1210 662L1209 659L1207 658L1206 656L1202 654L1199 655L1199 656L1198 654L1198 651L1200 646L1202 648L1203 649L1205 649L1207 649L1207 647L1205 645L1204 643L1205 640L1205 638L1204 637L1201 637L1198 636L1195 635L1195 638L1196 641L1195 640L1194 637L1192 633L1191 628L1191 623L1192 619L1193 615L1194 610L1195 605L1196 608L1197 610L1199 612L1203 613L1204 613L1206 612L1208 613L1210 615L1211 617L1213 618L1217 617L1219 616L1221 617L1223 617L1222 615L1222 613L1226 614L1228 613L1230 610L1230 609L1229 607L1227 603L1221 598L1220 596L1218 594L1217 590L1216 586L1215 583L1213 577L1212 576L1209 575L1207 576L1203 576L1200 576L1196 579L1195 581L1193 586L1194 588L1193 597L1194 600L1191 596L1189 591L1187 584L1186 581L1186 576L1188 571L1189 568L1190 566L1190 562L1190 556L1189 555L1186 554L1184 554L1182 552L1179 552L1177 553L1175 551L1174 548L1172 545L1170 543L1168 543L1165 542L1164 541L1164 537L1164 535L1164 533L1163 531L1161 528L1160 526L1157 519L1155 513L1153 510L1148 509L1145 508L1144 505L1144 502L1145 501L1147 500L1152 500L1157 501L1160 504L1163 505L1166 504L1170 505L1169 503L1167 502L1164 499L1161 496L1160 493L1161 491L1163 490L1165 487L1166 484L1168 481L1171 482L1175 480L1181 481L1188 481L1190 482L1195 483L1198 484L1201 485L1203 484L1201 482L1196 479L1195 477L1197 471L1200 466L1202 460L1202 454L1201 452L1201 450L1203 448L1203 446L1203 444L1202 441L1199 438L1194 438L1190 436L1188 438L1185 440L1183 440L1181 438L1176 437L1174 435L1167 432L1165 431L1160 433L1156 435ZM-84 -189L-82 -188L-78 -189L-77 -190L-73 -192L-71 -192L-68 -192L-66 -192L-68 -191L-70 -191L-72 -189L-74 -187L-76 -185L-74 -183L-72 -182L-70 -183L-68 -182L-68 -180L-68 -178L-69 -176L-71 -175L-69 -174L-63 -175L-62 -173L-61 -172L-64 -169L-61 -170L-58 -170L-54 -169L-52 -168L-51 -167L-50 -167L-48 -166L-49 -164L-50 -162L-52 -162L-50 -160L-49 -159L-50 -158L-48 -156L-47 -153L-49 -152L-51 -152L-52 -151L-53 -148L-55 -146L-57 -145L-58 -144L-61 -144L-63 -145L-63 -143L-65 -142L-64 -141L-65 -138L-66 -137L-68 -136L-71 -135L-73 -134L-75 -133L-80 -133L-84 -133L-91 -131L-95 -129L-98 -127L-103 -124L-106 -123L-108 -123L-112 -122L-115 -122L-120 -121L-125 -121L-128 -120L-130 -118L-131 -115L-133 -114L-136 -115L-136 -114L-138 -113L-144 -112L-150 -113L-156 -114L-160 -115L-165 -117L-169 -118L-173 -118L-177 -121L-179 -122L-178 -124L-177 -124L-177 -126L-181 -124L-183 -125L-186 -126L-189 -127L-191 -129L-191 -130L-193 -130L-196 -129L-206 -129L-214 -129L-219 -129L-220 -130L-221 -133L-221 -134L-220 -136L-219 -135L-217 -133L-211 -134L-208 -135L-206 -137L-204 -139L-203 -141L-201 -142L-197 -143L-199 -144L-200 -144L-206 -142L-208 -142L-205 -144L-207 -145L-206 -147L-201 -150L-200 -150L-206 -149L-209 -148L-212 -149L-213 -151L-211 -153L-216 -156L-220 -156L-226 -157L-232 -158L-235 -158L-239 -156L-241 -156L-243 -157L-245 -160L-243 -161L-239 -161L-235 -161L-232 -162L-230 -163L-228 -162L-224 -162L-222 -163L-220 -163L-218 -163L-216 -163L-212 -163L-205 -163L-203 -164L-202 -166L-207 -165L-214 -166L-216 -167L-212 -170L-209 -171L-205 -173L-203 -174L-207 -175L-212 -175L-214 -177L-219 -178L-222 -178L-223 -179L-228 -178L-237 -176L-240 -175L-242 -175L-245 -176L-248 -178L-253 -178L-251 -181L-249 -181L-247 -181L-244 -179L-241 -179L-244 -181L-244 -183L-246 -185L-245 -186L-242 -185L-237 -182L-234 -183L-233 -184L-231 -184L-236 -185L-238 -185L-241 -188L-239 -188L-235 -188L-238 -190L-240 -192L-239 -193L-234 -192L-236 -194L-235 -196L-234 -196L-231 -196L-226 -193L-225 -192L-224 -191L-222 -190L-220 -192L-218 -190L-218 -189L-218 -187L-215 -188L-214 -190L-214 -192L-221 -195L-224 -197L-222 -198L-220 -198L-216 -198L-218 -199L-222 -200L-224 -200L-227 -201L-226 -202L-224 -203L-220 -203L-216 -203L-214 -202L-212 -201L-209 -199L-205 -197L-203 -195L-199 -192L-195 -190L-197 -188L-195 -187L-193 -186L-194 -182L-196 -180L-200 -181L-196 -179L-196 -177L-195 -176L-196 -174L-193 -173L-192 -172L-191 -169L-189 -171L-188 -172L-186 -176L-184 -178L-181 -179L-179 -176L-177 -176L-176 -177L-175 -180L-175 -183L-175 -186L-175 -189L-174 -190L-172 -190L-170 -190L-169 -189L-166 -185L-164 -183L-162 -181L-159 -180L-158 -181L-158 -186L-157 -189L-153 -189L-151 -190L-149 -191L-146 -191L-144 -190L-142 -188L-139 -185L-136 -182L-134 -178L-133 -180L-133 -182L-137 -188L-136 -190L-134 -190L-129 -189L-127 -188L-124 -185L-122 -183L-121 -184L-118 -187L-114 -190L-113 -190L-111 -189L-109 -187L-107 -187L-105 -188L-102 -189L-101 -190L-103 -196L-97 -198L-93 -198L-90 -195L-88 -194L-87 -190L-84 -189ZM526 520L530 522L533 521L535 522L537 523L535 523L533 523L530 523L528 523L527 521ZM537 518L527 517L524 516L521 515L524 514L526 515L535 517L537 518ZM529 513L526 513L523 512L522 511L522 510L525 510L530 511L531 513L529 513ZM154 304L153 306L151 305L150 303L153 303ZM1102 924L1100 925L1099 923L1098 919L1099 917L1100 915L1103 920L1103 922L1102 924ZM795 423L798 424L795 424L790 422L787 420L785 418L787 419L795 423ZM636 56L634 57L633 56L630 59L628 60L627 58L625 55L623 54L620 54L618 53L626 52L627 51L629 49L631 49L631 51L635 52L637 53L638 56L636 56ZM645 64L643 64L639 62L641 60L644 61L645 63ZM890 -97L891 -94L891 -92L888 -94L885 -95L885 -97L888 -98L890 -97ZM1017 -134L1012 -135L1014 -137L1015 -137L1016 -135ZM726 722L724 723L723 721L724 718L723 716L725 714L726 712L728 710L734 709L736 710L733 715L731 717L732 719L729 719L726 722ZM710 734L709 736L708 734L708 730L710 727L710 725L712 724L711 727L710 730L711 732L711 734ZM708 697L710 694L714 693L717 694L713 696L710 696L708 697ZM677 688L675 688L674 687L673 684L677 681L678 682L678 686L677 688ZM671 684L669 686L668 685L669 683L671 682L671 684ZM708 666L710 667L712 667L713 669L711 669L708 671L705 669L703 668L703 666L706 666L708 666ZM689 672L691 669L693 670L696 669L695 670L693 672L689 672ZM684 693L682 693L683 692L686 691L687 689L688 690L687 691L684 693ZM667 664L666 666L665 663L663 661L661 659L661 657L663 657L664 659L667 659L667 663ZM672 669L671 671L668 668L667 666L669 667L672 668ZM692 652L690 654L688 651L689 650L690 648L690 646L688 644L688 642L692 641L694 643L694 645L694 650L693 652ZM702 620L702 622L705 625L705 627L706 629L703 628L705 630L703 631L701 631L696 629L695 627L698 625L697 624L694 627L691 625L689 623L691 621L694 621L697 620L701 618L702 620ZM663 633L661 634L659 631L659 628L661 629L661 631L663 633ZM689 587L686 588L684 585L686 584L688 586ZM683 600L681 603L680 605L679 604L678 602L677 604L676 604L675 602L674 600L678 599L679 601L681 600L683 598ZM670 581L668 582L665 580L667 577L669 576L670 578L670 580ZM694 596L689 596L688 596L690 594L692 593L695 594ZM-132 756L-130 757L-127 757L-124 759L-123 759L-124 761L-126 762L-129 762L-132 760L-133 759L-132 756ZM-119 885L-121 891L-123 893L-126 895L-128 891L-129 886L-129 884L-127 884L-123 884L-119 879L-115 879L-119 885ZM-69 872L-71 874L-71 869L-68 867L-66 866L-65 864L-64 866L-65 870L-66 871L-69 872ZM-79 893L-82 896L-84 895L-82 894L-80 892L-78 886L-76 880L-75 878L-73 877L-72 879L-72 882L-73 887L-74 891L-79 893ZM-102 892L-102 894L-102 897L-102 900L-103 902L-105 903L-107 903L-110 899L-110 896L-108 894L-107 892L-103 892ZM-136 894L-137 893L-138 891L-137 889L-134 890L-134 892L-136 894ZM-149 899L-151 903L-153 902L-154 900L-152 900L-150 898ZM-148 880L-148 877L-151 872L-149 869L-147 870L-146 871L-145 873L-146 876L-148 880ZM402 770L401 770L399 770L398 766L402 765L403 767L403 769ZM119 144L115 148L112 147L114 143L115 142L118 139L119 138L120 142L119 143ZM110 107L108 107L106 106L105 102L106 100L108 99L110 101L111 103L111 106ZM99 81L92 83L89 82L92 81L93 77L90 75L90 73L92 73L95 74L97 76L99 76L100 77L99 81ZM92 93L93 96L93 99L93 100L89 102L89 100L89 98L86 99L86 97L86 95L88 94L91 93L92 93ZM95 96L93 96L93 94L96 91L96 89L99 88L99 91L95 96ZM190 -23L188 -25L189 -28L191 -28L190 -26L190 -23ZM185 -24L185 -23L188 -21L190 -22L189 -16L188 -14L187 -11L186 -9L186 -12L186 -14L185 -16L183 -16L182 -16L179 -18L179 -19L180 -19L184 -20L182 -23L181 -23L183 -26L185 -26L185 -24ZM150 16L148 17L147 15L146 13L149 13L149 15ZM119 171L121 172L118 174L117 175L115 176L113 175L112 172L112 168L114 168L117 168L119 171ZM153 10L156 12L158 13L157 14L154 13L151 13L149 11L147 12L147 9L148 7L151 7L153 9L153 10ZM82 -49L78 -51L77 -52L80 -52L82 -50ZM72 -66L74 -65L72 -63L69 -64L68 -66L69 -66L71 -66ZM83 -68L82 -64L80 -65L81 -62L80 -62L76 -65L73 -69L77 -70L80 -69L83 -68ZM159 7L157 7L156 5L154 4L153 3L156 4L159 6ZM87 -69L86 -67L85 -67L84 -69L84 -71L86 -69ZM93 26L90 30L89 32L86 33L88 33L88 35L85 37L83 38L81 40L79 42L77 42L76 41L78 39L80 38L77 36L78 34L76 34L76 31L77 30L80 31L83 31L82 28L86 25L91 23L93 24L93 26ZM94 49L93 52L94 54L98 56L102 55L102 57L100 59L98 61L96 61L95 57L93 58L91 58L89 56L88 54L83 53L82 51L83 49L85 49L85 48L89 46L90 44L92 45L93 47L94 49ZM73 44L76 46L74 48L71 48L67 46L68 45L71 45L73 44ZM72 60L70 60L69 57L69 55L69 52L72 52L72 59ZM16 154L14 153L10 153L12 152L16 152L16 154ZM575 19L577 19L579 20L580 20L579 23L577 23L576 26L571 26L569 22L570 21L571 23L573 21L572 19L573 17L574 19ZM602 -59L605 -60L606 -58L604 -58L601 -58L600 -61L603 -61ZM562 84L562 86L560 85L562 83L565 83L562 84ZM517 130L516 131L514 129L514 124L514 122L517 113L519 113L521 107L521 105L522 103L523 101L525 101L524 104L522 110L521 114L519 123L517 130ZM492 166L488 166L484 163L485 159L486 157L493 163L493 164L492 166ZM467 184L468 186L465 185L463 185L462 187L458 185L457 182L457 179L458 177L458 175L460 174L462 174L462 175L466 178L465 180L465 182L467 184ZM445 164L442 164L439 165L438 163L439 162L440 160L443 162L444 163ZM423 164L427 166L429 166L430 167L431 171L430 172L428 171L426 172L418 167L418 163L422 162L423 164ZM400 161L398 161L395 160L394 155L399 158L400 160ZM412 167L410 164L411 162L412 160L414 158L415 155L415 158L413 165ZM408 135L407 133L407 132L406 130L409 132L409 134ZM423 178L420 178L419 176L418 174L422 175L423 177ZM368 160L368 156L369 152L369 154L369 156L374 157L369 158L368 160ZM170 403L169 405L168 403L166 400L166 399L168 400L170 403ZM173 261L171 262L170 263L168 264L164 260L167 259L168 258L171 259L173 261ZM299 203L297 205L296 204L296 202L300 200L299 203ZM394 513L395 514L395 517L393 515L390 516L389 516L389 514L391 514L394 514ZM355 617L353 620L352 618L352 617L354 617ZM256 597L249 593L247 593L247 591L251 590L255 591L256 595L256 597ZM202 615L201 617L198 616L198 613L199 611L204 610L205 612L202 615ZM473 714L470 715L469 714L469 711L471 711L472 714ZM485 462L483 462L481 461L479 459L477 458L479 456L480 454L481 455L483 458L485 462ZM494 481L492 480L491 479L488 476L488 474L485 470L487 472L490 475L493 478L496 480ZM479 470L477 467L475 463L475 461L474 456L475 455L476 458L476 459L478 461L478 464L478 468L479 470ZM582 641L582 645L585 648L584 650L581 648L580 647L579 645L578 647L579 643L581 643L581 641L582 640L582 641ZM585 657L586 660L583 661L582 659L581 656L582 654L583 656L585 657ZM585 635L583 636L584 631L585 630L585 635ZM578 614L576 615L575 613L574 610L572 607L574 605L576 604L577 605L576 608L576 609L576 612L577 614ZM622 704L620 704L619 700L620 698L621 700L623 702L622 704ZM278 241L280 243L278 245L275 242L273 243L273 241L275 241L278 241ZM619 16L622 16L624 17L622 18L623 20L621 21L620 19L617 18L618 16ZM604 13L603 14L600 13L599 11L601 11L604 13ZM681 -105L678 -105L675 -105L675 -107L677 -108L679 -108L683 -107L682 -106ZM301 -21L299 -21L298 -24L300 -24L301 -22L301 -21ZM361 -79L359 -79L357 -80L355 -81L358 -82L360 -83L361 -82L361 -80ZM368 -88L366 -88L367 -90L372 -91L374 -90L374 -89L368 -88ZM445 -147L444 -148L446 -149L448 -149L450 -149L445 -147ZM444 -151L442 -151L444 -153L445 -155L448 -154L447 -151L444 -151ZM473 -212L477 -212L476 -210L473 -209L472 -208L468 -208L465 -207L464 -208L463 -206L460 -205L460 -208L462 -210L464 -210L466 -212L469 -213L471 -213L473 -212ZM455 -202L453 -201L454 -203L455 -206L457 -208L458 -206L457 -204L455 -202ZM508 -218L511 -221L514 -221L516 -223L516 -226L518 -226L521 -226L523 -222L523 -220L519 -218L517 -217L514 -215L512 -214L511 -213L508 -214L507 -213L502 -212L500 -212L499 -214L497 -212L496 -211L493 -212L487 -209L482 -209L480 -210L480 -211L483 -214L486 -215L491 -215L496 -216L502 -220L504 -226L505 -227L503 -229L503 -231L504 -232L507 -235L508 -236L511 -239L514 -239L516 -238L516 -237L513 -234L510 -231L510 -230L511 -228L512 -226L512 -223L509 -220L508 -218ZM420 -118L417 -119L413 -118L411 -119L413 -121L416 -122L419 -122L420 -120ZM303 0L303 3L301 3L300 1L301 -1L300 -3L302 -2L303 0ZM435 -139L431 -139L432 -141L435 -141L435 -139Z", "mtn": {"alps": [[296, 475], [318, 442], [334, 429], [358, 415], [391, 410], [424, 402], [457, 395], [491, 387]], "pyrenees": [[150, 479], [172, 492], [196, 501], [221, 513]], "carpathians": [[558, 331], [588, 339], [626, 349], [657, 375], [676, 388], [688, 415], [677, 436], [649, 447], [631, 459]], "apennines": [[356, 471], [401, 480], [446, 517], [475, 552], [505, 584], [509, 620]], "dinarides": [[489, 455], [525, 487], [559, 512], [586, 536], [599, 563], [607, 599]], "balkan": [[635, 506], [669, 518], [707, 519]], "caucasus": [[896, 477], [934, 508], [980, 530], [1027, 553], [1077, 581]], "scandes": [[317, 36], [348, -15], [394, -53], [451, -91], [502, -160], [551, -214]], "pontic": [[811, 570], [869, 571], [913, 585], [965, 594]], "taurus": [[750, 693], [809, 701], [867, 690], [903, 666]], "iberian": [[55, 552], [95, 550], [125, 541], [152, 528]], "betic": [[103, 650], [134, 648], [154, 639]], "dinaric_greece": [[596, 604], [602, 630], [609, 663]], "massif": [[230, 436], [246, 428], [259, 450]], "urals_hint": [[1320, 132], [1331, 19]]}};
+// Ferries (number of locomotive spaces) and tunnels, as printed on the board
+const FERRY = { "Dieppe|London": 1, "Amsterdam|London": 2, "Palermo|Roma": 1, "Brindisi|Palermo": 1, "Athina|Brindisi": 1, "Athina|Smyrna": 1,
+  "Constantinople|Sevastopol": 2, "Erzurum|Sevastopol": 2, "Sevastopol|Sochi": 1, "Essen|Kobenhavn": 1, "Palermo|Smyrna": 2 };
+const TUNNEL = new Set(["Madrid|Pamplona", "Barcelona|Pamplona", "Paris|Zurich", "Marseille|Zurich", "Venezia|Zurich", "Marseille|Roma", "Munchen|Zurich", "Munchen|Venezia",
+  "Sarajevo|Sofia", "Constantinople|Smyrna", "Bucuresti|Sofia", "Budapest|Bucuresti", "Budapest|Kyiv", "Angora|Constantinople", "Angora|Smyrna", "Erzurum|Sochi", "Petrograd|Stockholm"]);
+const pk = r => [r.a, r.b].sort().join("|");
+
+const XY = { Edinburgh:[150,92], London:[178,212], Amsterdam:[300,222], Bruxelles:[282,276], Dieppe:[212,292], Brest:[108,326], Paris:[242,346], Essen:[368,238], Frankfurt:[362,306],
+  Kobenhavn:[440,135], Stockholm:[535,52], Berlin:[468,252], Danzig:[562,186], Riga:[650,88], Petrograd:[800,52], Wilno:[706,206], Warszawa:[598,262], Smolensk:[808,218], Moskva:[912,160],
+  Kyiv:[748,318], Kharkov:[872,334], Rostov:[934,414], Sochi:[930,506], Erzurum:[948,610], Sevastopol:[822,462], Bucuresti:[688,452], Budapest:[574,388], Wien:[508,356], Munchen:[420,360],
+  Zurich:[338,404], Venezia:[422,442], Marseille:[292,500], Pamplona:[166,468], Barcelona:[198,562], Madrid:[108,560], Lisboa:[32,592], Cadiz:[86,656], Roma:[444,532], Palermo:[452,652],
+  Brindisi:[544,578], Zagrab:[510,448], Sarajevo:[584,518], Sofia:[652,530], Athina:[620,644], Smyrna:[724,664], Constantinople:[766,560], Angora:[856,612] };
+const COL = { Red:"#c9302c", Orange:"#e8892e", Yellow:"#f0c93a", Green:"#4f9b4a", Blue:"#3d6fb6", Pink:"#e58fb1", White:"#f7f4ec", Black:"#2b2b2b", Grey:"#a8a29a" };
+const nk = k => k.split("|").sort().join("|");
+Object.keys(FERRY).forEach(k => { const n = nk(k); if (n !== k) { FERRY[n] = FERRY[k]; delete FERRY[k]; } });
+[...TUNNEL].forEach(k => { const n = nk(k); if (n !== k) { TUNNEL.delete(k); TUNNEL.add(n); } });
+
+// ---------- the storybook map, painted once into an image ----------
+const BX = -100, BY = -80, BW = 1220, BH = 900;
+const INK = "#3b2a1a";
+let seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function distSeg(px, py, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
-function showError(msg) { document.getElementById("landingError").textContent = msg; }
+const SEGS = ROUTES.map(r => [XY[r.a], XY[r.b]]);
+const clearOf = (x, y, m) => SEGS.every(([a, b]) => distSeg(x, y, a, b) >= m) && Object.values(XY).every(p => Math.hypot(x - p[0], y - p[1]) >= m + 10);
+// Ink sketches
+const G = {
+  // A peak: the fill matches the ground and fades into it, the ink only traces the slopes and ridges
+  mtn: (x, y, s, big) => { const top = big ? -12 : -10.5;
+    return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(s / 10).toFixed(2)})">
+    <path d="M-8.6 1.2 L-1.5 -10 L0.5 -8 L2.6 ${top} L9.2 1.2 Z" fill="url(#mtnFill)"/>
+    <path d="M2.6 ${top} L4 -6 L3 -3.5 L4.6 1.2 L9.2 1.2 Z" fill="url(#mtnShade)"/>
+    <path d="M-8 0 L-1.5 -10 L0.5 -8 L2.6 ${top} L8.5 0" fill="none" stroke="url(#inkFade)" stroke-width=".95" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-1.5 -10 L-2.4 -6.4 L-1 -4.6 L-1.8 -2.4 M2.6 ${top} L1.6 -7 L2.8 -4.8" fill="none" stroke="${INK}" stroke-width=".55" stroke-linecap="round" opacity=".85"/>
+    <path d="M4.6 -8 L3.4 -6 M5.8 -6 L4.4 -3.8 M6.9 -3.8 L5.8 -2.2" stroke="${INK}" stroke-width=".5" stroke-linecap="round" opacity=".75"/></g>`; },
+  pine: (x, y, s) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(s / 10).toFixed(2)})"><path d="M0 -9 L3.6 -3 L2 -3 L4.4 1 L-4.4 1 L-2 -3 L-3.6 -3 Z" fill="#7e8f5a" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/><path d="M0 1 V3" stroke="${INK}" stroke-width=".8"/></g>`,
+  oak: (x, y, s) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(s / 10).toFixed(2)})"><path d="M0 3 V-1" stroke="${INK}" stroke-width=".9"/><path d="M-3.8 -2.6 C-5 -6.4 -1.6 -8.4 0 -7 C1.4 -8.6 5 -6.8 3.8 -3.2 C5 -1 2.4 .4 0 -.6 C-2.2 .6 -5 -.6 -3.8 -2.6 Z" fill="#94a066" stroke="${INK}" stroke-width=".7"/></g>`,
+  hill: (x, y, s) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${(s / 10).toFixed(2)})"><path d="M-7 0 C-4 -6 3 -6 7 0" fill="#ecdcb6" stroke="${INK}" stroke-width=".8"/><path d="M2 -3.6 L1 -1.6 M4 -2.6 L3 -.8" stroke="${INK}" stroke-width=".5"/></g>`,
+  wave: (x, y, s) => `<path d="M${x - 5 * s} ${y} q${2.5 * s} ${-2.2 * s} ${5 * s} 0 t${5 * s} 0" fill="none" stroke="#5b7f86" stroke-width=".9" stroke-linecap="round" opacity=".7"/>`
+};
+const LM = {
+  London: `<path d="M-3 0 V-18 H3 V0 Z M-3 -18 L0 -25 L3 -18" fill="#f3e6c6" stroke="${INK}" stroke-width="1"/><circle cy="-14" r="1.8" fill="#fff" stroke="${INK}" stroke-width=".7"/><path d="M-3 -8 H3 M-3 -4 H3" stroke="${INK}" stroke-width=".5"/><path d="M-9 0 H9" stroke="${INK}" stroke-width="1"/>`,
+  Paris: `<path d="M-8 0 L-2.2 -14 L-1 -26 L1 -26 L2.2 -14 L8 0 L5 0 L2.6 -6 C1 -8 -1 -8 -2.6 -6 L-5 0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/><path d="M-3.6 -10 H3.6 M-1.8 -17 H1.8 M0 -26 V-30" stroke="${INK}" stroke-width=".8"/><path d="M-4 -3 L3 -12 M4 -3 L-3 -12" stroke="${INK}" stroke-width=".4"/>`,
+  Roma: `<path d="M-13 0 V-12 C-6 -16 6 -16 13 -12 V0 Z" fill="#f0dcb4" stroke="${INK}" stroke-width="1"/><path d="M-13 -6 H13 M-13 -11 C-6 -14 6 -14 13 -11" fill="none" stroke="${INK}" stroke-width=".6"/>${[-10, -6, -2, 2, 6, 10].map(x => `<path d="M${x - 1.2} 0 V-3.6 A1.2 1.2 0 0 1 ${x + 1.2} -3.6 V0 M${x - 1.2} -6.5 V-9 A1.2 1.2 0 0 1 ${x + 1.2} -9 V-6.5" fill="${INK}" opacity=".55"/>`).join("")}`,
+  Moskva: `${[[-6, 13, 4.2], [0, 19, 5.2], [6, 13, 4.2]].map(([x, h, r]) => `<path d="M${x - r * .7} ${-h + 6} V0 H${x + r * .7} V${-h + 6}" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/><path d="M${x - r} ${-h + 6} C${x - r} ${-h + 1} ${x} ${-h - 1} ${x} ${-h - 4} C${x} ${-h - 1} ${x + r} ${-h + 1} ${x + r} ${-h + 6} Z" fill="#c9604a" stroke="${INK}" stroke-width=".9"/><path d="M${x} ${-h - 4} V${-h - 7}" stroke="${INK}" stroke-width=".8"/>`).join("")}<path d="M-10 0 H10" stroke="${INK}"/>`,
+  Constantinople: `<path d="M-10 0 V-7 H10 V0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/><path d="M-7 -7 C-7 -16 7 -16 7 -7 Z" fill="#e4cf9f" stroke="${INK}" stroke-width=".9"/><path d="M0 -14 V-17" stroke="${INK}" stroke-width=".8"/>${[-13, 13].map(x => `<path d="M${x - 1} 0 V-20 L${x} -24 L${x + 1} -20 V0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".8"/>`).join("")}`,
+  Athina: `<path d="M-12 -12 L0 -17 L12 -12 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/><path d="M-12 -12 H12 V-10.6 H-12 Z M-13 0 H13" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/>${[-10, -6, -2, 2, 6, 10].map(x => `<path d="M${x} -10.6 V0" stroke="${INK}" stroke-width="1.6"/>`).join("")}`,
+  Amsterdam: `<path d="M-4 0 L-2.6 -12 H2.6 L4 0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/><path d="M-2.6 -12 L0 -15 L2.6 -12" fill="#c9604a" stroke="${INK}" stroke-width=".8"/>${[0, 90, 180, 270].map(a => `<g transform="translate(0,-12) rotate(${a + 20})"><path d="M0 0 L0 -11 L2.6 -11 L2.6 -2 Z" fill="#f8efd8" stroke="${INK}" stroke-width=".6"/><path d="M.9 -3 V-10 M1.7 -3 V-10" stroke="${INK}" stroke-width=".3"/></g>`).join("")}`,
+  Berlin: `<path d="M-12 0 V-10 H12 V0" fill="none" stroke="${INK}" stroke-width=".9"/><path d="M-13 -10 H13 V-14 H-13 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/>${[-11, -6.5, -2, 2, 6.5, 11].map(x => `<path d="M${x} -10 V0" stroke="${INK}" stroke-width="1.4"/>`).join("")}<path d="M-4 -14 L-3 -18 H3 L4 -14 M-2 -18 L0 -20 L2 -18" fill="#f3e6c6" stroke="${INK}" stroke-width=".8"/>`,
+  Edinburgh: `<path d="M-14 0 C-10 -6 -6 -8 -2 -8 C4 -8 10 -5 14 0 Z" fill="#c8b48a" stroke="${INK}" stroke-width=".8"/><path d="M-7 -8 V-16 H7 V-8 M-7 -16 V-18 H-5 V-16 M-1 -16 V-18 H1 V-16 M5 -16 V-18 H7 V-16" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/><path d="M2 -16 V-22 H5 V-16" fill="#f3e6c6" stroke="${INK}" stroke-width=".8"/><path d="M-2 -8 V-11 A1.2 1.2 0 0 1 0.4 -11 V-8" fill="${INK}"/>`,
+  Venezia: `<path d="M-14 -2 C-8 2 8 2 14 -4 L12 -2 C6 1 -6 1 -12 -2 Z" fill="${INK}"/><path d="M9 -2 L12 -14" stroke="${INK}" stroke-width=".8"/><path d="M-12 -2 C-13 -5 -12 -7 -10 -8" fill="none" stroke="${INK}" stroke-width=".9"/>`,
+  Stockholm: `<path d="M-10 0 V-8 H-2 V-14 L0 -20 L2 -14 V-8 H10 V0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".9"/><circle cy="-21" r="1.4" fill="#d8b04a" stroke="${INK}" stroke-width=".5"/>`
+};
+const compass = `<g opacity=".85"><circle r="34" fill="none" stroke="${INK}" stroke-width="1"/><circle r="29" fill="none" stroke="${INK}" stroke-width=".5"/>
+  ${[0, 90, 180, 270].map(a => `<path transform="rotate(${a})" d="M0 -40 L5 -5 L0 0 Z" fill="${INK}"/><path transform="rotate(${a})" d="M0 -40 L-5 -5 L0 0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".7"/>`).join("")}
+  ${[45, 135, 225, 315].map(a => `<path transform="rotate(${a})" d="M0 -26 L3 -3 L0 0 Z" fill="${INK}"/><path transform="rotate(${a})" d="M0 -26 L-3 -3 L0 0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width=".6"/>`).join("")}
+  <circle r="3" fill="#b23a2c" stroke="${INK}" stroke-width=".7"/></g>`;
+// Sea life and ships: drawn sitting IN the water (bodies cut off at the waterline), with foam, ripples and wakes
+const SEAINK = "#4f7880", FOAM = "#f7f3e6";
+const ripple = (cx, rx, d = 0) => `<g class="rip" style="animation-delay:${d}s"><ellipse cx="${cx}" cy="1.2" rx="${rx}" ry="${rx * .18}" fill="none" stroke="${SEAINK}" stroke-width=".8"/><ellipse cx="${cx}" cy="1.8" rx="${rx * 1.5}" ry="${rx * .26}" fill="none" stroke="${SEAINK}" stroke-width=".5" opacity=".6"/></g>`;
+const foam = (x0, x1) => `<path d="M${x0} .2 q1.2 -1.6 2.4 0 t2.4 0 t2.4 0 t2.4 0" transform="scale(${((x1 - x0) / 9.6).toFixed(2)} 1) translate(${(x0 * (1 - (x1 - x0) / 9.6) / ((x1 - x0) / 9.6)).toFixed(2)} 0)" fill="none" stroke="${FOAM}" stroke-width="1.1" stroke-linecap="round"/>`;
+const spikes = (pts) => pts.map(([x, y, a]) => `<path transform="translate(${x},${y}) rotate(${a})" d="M-1.6 .6 L0 -3.2 L1.6 .6 Z" fill="#c4553a" stroke="${INK}" stroke-width=".5" stroke-linejoin="round"/>`).join("");
+const serpent = `<g class="serpent">
+  ${ripple(-41, 7, 0)}${ripple(-22, 10, .8)}${ripple(1, 11, 1.6)}${ripple(22, 9, 2.4)}
+  <g class="hump h1">${spikes([[-28, -9.6, -50], [-22, -12.4, 0], [-16, -9.6, 50]])}
+    <path d="M-31 0 C-31 -16 -13 -16 -13 0 Z" fill="#5f8a6e" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-27.6 0 C-27.6 -10.6 -16.4 -10.6 -16.4 0" fill="none" stroke="#b9cf9c" stroke-width="2.6"/>
+    <path d="M-29 -5 l2 1.4 M-27 -9 l2 1.6 M-23 -11 l1 1.8 M-19 -10.6 l-.6 1.8 M-15.6 -7 l-1.4 1.4" stroke="${INK}" stroke-width=".55" stroke-linecap="round"/></g>
+  <g class="hump h2">${spikes([[-6, -11.4, -50], [1, -14.2, 0], [8, -11.4, 50]])}
+    <path d="M-9.6 0 C-9.6 -18.4 11.4 -18.4 11.4 0 Z" fill="#5f8a6e" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-5.8 0 C-5.8 -12.4 7.6 -12.4 7.6 0" fill="none" stroke="#b9cf9c" stroke-width="2.6"/>
+    <path d="M-7.6 -6 l2 1.4 M-5.4 -11 l2 1.6 M0 -13.4 l.6 1.8 M5 -12.6 l-.8 1.8 M9 -8 l-1.6 1.4" stroke="${INK}" stroke-width=".55" stroke-linecap="round"/></g>
+  <g class="tail"><path d="M-44.6 0 C-44.6 -6.6 -38.6 -8.8 -36 -5.2 C-37.6 -3.4 -38.4 -1.6 -38.4 0 Z" fill="#5f8a6e" stroke="${INK}" stroke-width=".9"/>
+    <path d="M-43.4 -4.6 L-52 -13 L-49.6 -6.4 L-54 -6 L-44.4 -1.6 Z" fill="#c4553a" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/></g>
+  <g class="head">
+    <path d="M16.6 0 C16 -11 18.6 -22.6 26.4 -27.2 C31 -29.8 37.6 -29 41.4 -25.6 L47.2 -24.4 C45.2 -21.4 40.6 -20.6 36.6 -21.4 C32.4 -20.6 28.4 -14.4 27.4 0 Z" fill="#5f8a6e" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M20.6 0 C20.4 -9.6 22.4 -18.4 27 -22" fill="none" stroke="#b9cf9c" stroke-width="2.6"/>
+    <path d="M41.4 -24.6 L48.6 -20.4 L40.2 -21.2 Z" fill="#c4553a" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M42.6 -24.4 l.6 1.4 M44.6 -24 l.4 1.2" stroke="${FOAM}" stroke-width=".7"/>
+    <circle cx="34.6" cy="-25.4" r="1.9" fill="${FOAM}" stroke="${INK}" stroke-width=".6"/><circle cx="35.1" cy="-25.4" r=".9" fill="${INK}"/>
+    <path d="M29 -28 L25.6 -35 L31.6 -29.4 Z M32.6 -29 L31.4 -35.4 L35.4 -29.4 Z" fill="#c4553a" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>
+    ${spikes([[19.6, -13, -76], [21.4, -19.4, -60], [24.6, -24, -38]])}
+    <path d="M22.6 -6 l2 1 M22.4 -11 l2 .8 M24 -16 l1.8 .6" stroke="${INK}" stroke-width=".55" stroke-linecap="round"/></g>
+  ${foam(-45, -37)}${foam(-32, -12)}${foam(-11, 12)}${foam(15.6, 28.6)}
+  <path d="M46 -20 q2 -3 1 -6 M49 -18 q3 -2 3 -5" fill="none" stroke="${FOAM}" stroke-width=".8" stroke-linecap="round" class="hiss"/>
+</g>`;
+const ship = `<g class="shipwrap"><g class="wake">
+    <path d="M-30 3 C-40 4.4 -50 4.8 -62 4" fill="none" stroke="${FOAM}" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M-28 5.4 C-38 9 -48 11.4 -60 12" fill="none" stroke="${SEAINK}" stroke-width=".8" stroke-linecap="round"/>
+    <path d="M-36 2.4 C-44 1.6 -52 .6 -60 -1" fill="none" stroke="${SEAINK}" stroke-width=".7" stroke-linecap="round" opacity=".7"/>
+    <path d="M-44 6.4 q2 -1.4 4 0 M-52 8 q2 -1.4 4 0 M-38 8.6 q2 -1.4 4 0" fill="none" stroke="${FOAM}" stroke-width=".8"/></g>
+  <g class="ship">
+    <path d="M-1 -6 V-40 M-14.6 -6 V-32 M12 -6 V-30 M27 -12 L40 -20" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M-1 -40 L8 -38 L-1 -36 Z M-14.6 -32 L-7.6 -30.4 L-14.6 -28.8 Z M12 -30 L18.6 -28.4 L12 -26.8 Z" fill="#c4553a" stroke="${INK}" stroke-width=".5"/>
+    ${[[-1, -36, 9, 11], [-1, -23.4, 10.4, 11.6], [-14.6, -28.6, 7.6, 9.4], [-14.6, -17.8, 8.6, 9.6], [12, -26.4, 7.4, 9.2], [12, -15.8, 8.4, 8.6]].map(([x, y, w, h]) => `<path d="M${x - w} ${y} C${x - w - 2} ${y + h * .45} ${x - w - 2} ${y + h * .55} ${x - w + .6} ${y + h} H${x + w - .6} C${x + w + 2.4} ${y + h * .55} ${x + w + 2.4} ${y + h * .45} ${x + w} ${y} Z" fill="#f8efd8" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/><path d="M${x + w - 1.6} ${y + 1.6} C${x + w + .4} ${y + h * .5} ${x + w + .4} ${y + h * .5} ${x + w - 1.4} ${y + h - 1.4}" fill="none" stroke="#c9b48a" stroke-width="1.6"/><path d="M${x - w * .5} ${y} V${y + h} M${x + w * .4} ${y} V${y + h}" stroke="#c9b48a" stroke-width=".5"/>`).join("")}
+    <path d="M27 -12 L38 -19 L29 -9 Z" fill="#f8efd8" stroke="${INK}" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M-30 -15 H-19 V-7 H-30 Z" fill="#8a5a36" stroke="${INK}" stroke-width=".9"/><path d="M-30.6 -15 H-18.4" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M-28 -12 h2 v2 h-2 Z M-24 -12 h2 v2 h-2 Z" fill="#f2c66d" stroke="${INK}" stroke-width=".4"/>
+    <path d="M-31 -8 L27 -8 L31 -13 L29 -7 C27 -1.2 21 1.6 14 1.6 L-20 1.6 C-26 1.4 -30 -2 -32 -7 Z" fill="#7a4a2a" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-30 -4.6 H26 M-27 -1.4 H22" stroke="#4e2e18" stroke-width=".6"/>
+    ${[-20, -12, -4, 4, 12].map(x => `<circle cx="${x}" cy="-4.4" r=".9" fill="${INK}"/>`).join("")}
+    <path d="M-31 -8 H28" stroke="#d8b04a" stroke-width=".7"/></g>
+  <path d="M-30 1.4 q2 -1.4 4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0" fill="none" stroke="${FOAM}" stroke-width="1.3" stroke-linecap="round"/>
+  <g class="spray"><path d="M30 -2 q4 -4 8 -2 M31 0 q5 -2 9 1" fill="none" stroke="${FOAM}" stroke-width="1" stroke-linecap="round"/><circle cx="40" cy="-5" r=".8" fill="${FOAM}"/><circle cx="42" cy="-2" r=".6" fill="${FOAM}"/></g>
+  ${ripple(0, 34, 1)}</g>`;
+const whale = `<g class="whale">${ripple(-2, 22, 0)}${ripple(30, 8, 1.5)}
+  <path d="M-24 0 C-22 -11 -6 -15 8 -12 C15 -10.6 20 -6 21 0 Z" fill="#6d8a96" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M-19 0 C-17 -7 -6 -10 4 -9" fill="none" stroke="#9fb6be" stroke-width="2.4"/>
+  <path d="M-4 -12.2 l-2 -1.6 M2 -12.6 l-1 -1.8 M8 -11.8 l0 -2" stroke="${INK}" stroke-width=".6" stroke-linecap="round"/>
+  <path d="M-16 -4.6 C-13 -3 -10 -3 -7 -4.4" fill="none" stroke="${INK}" stroke-width=".7"/><circle cx="-14.4" cy="-7.6" r=".9" fill="${INK}"/>
+  <g class="fluke"><path d="M28 0 C28.4 -4 30 -6.6 31 -8 C27 -8 24.4 -11 23.6 -14 C27.6 -13 30 -11.6 31.4 -9.6 C32.8 -11.6 35.2 -13 39.2 -14 C38.4 -11 35.8 -8 31.8 -8 C32.8 -6.6 34 -4 34.4 0 Z" fill="#6d8a96" stroke="${INK}" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M27 -10 v2 M36 -11 v2" stroke="${FOAM}" stroke-width=".6" stroke-linecap="round"/></g>
+  <g class="spout"><path d="M-12 -13 C-14 -20 -19 -24 -24 -23 M-12 -13 C-12 -21 -10 -26 -6 -27 M-12 -13 C-10 -19 -4 -21 0 -19" fill="none" stroke="#e9f1f0" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M-12 -13 C-14 -20 -19 -24 -24 -23 M-12 -13 C-12 -21 -10 -26 -6 -27 M-12 -13 C-10 -19 -4 -21 0 -19" fill="none" stroke="${SEAINK}" stroke-width=".4" stroke-linecap="round"/>
+    ${[[-25, -21], [-22, -19], [-6, -29], [-3, -25], [1, -17], [-1, -15]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="#e9f1f0" stroke="${SEAINK}" stroke-width=".3"/>`).join("")}</g>
+  ${foam(-24, -12)}${foam(-12, 0)}${foam(0, 21)}${foam(27, 35)}</g>`;
+
+function decorations() {
+  const c = document.createElement("canvas").getContext("2d");
+  const land = new Path2D(GEO.land);
+  const inLand = (x, y) => c.isPointInPath(land, x, y);
+  // the whole drawing (plus a little margin) must sit on land, clear of the coastline
+  const fits = (x, y, pts, k, m = 3) => pts.every(([dx, dy]) => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([ex, ey]) => inLand(x + dx * k + ex, y + dy * k + ey)));
+  const MTN_FP = [[-9, 1], [9, 1], [0, 1], [-5, -5], [5, -5], [2.6, -12], [-1.5, -10]];
+  const TREE_FP = [[-4.6, 1], [4.6, 1], [0, 3], [0, -9], [-3.6, -3], [3.6, -3]];
+  const HILL_FP = [[-7, 0], [7, 0], [0, -4.5]];
+  seed = 11;
+  const out = [];
+  // mountains along each range
+  const big = ["alps", "caucasus"], taken = [];
+  Object.entries(GEO.mtn).forEach(([k, line]) => {
+    for (let i = 0; i < line.length - 1; i++) {
+      const [ax, ay] = line[i], [bx, by] = line[i + 1], d = Math.hypot(bx - ax, by - ay);
+      for (let t = 0; t < d; t += 9) {
+        for (const off of [-7, 2, 9]) {
+          const nx = -(by - ay) / d, ny = (bx - ax) / d;
+          const x = ax + (bx - ax) * t / d + nx * (off + (rnd() - .5) * 5), y = ay + (by - ay) * t / d + ny * (off + (rnd() - .5) * 5);
+          const sz = 9 + rnd() * 6 + (big.includes(k) ? 3 : 0);
+          if (rnd() < .25 || !fits(x, y, MTN_FP, sz / 10) || !clearOf(x, y, 7)) continue;
+          if (taken.some(([tx, ty]) => Math.hypot(tx - x, ty - y) < 8)) continue;
+          taken.push([x, y]); out.push({ y, svg: G.mtn(x, y, sz, big.includes(k)) });
+        }
+      }
+    }
+  });
+  // landmarks: sit them in the nearest clear spot next to their city
+  Object.entries(LM).forEach(([city, art]) => {
+    const [cx, cy] = XY[city];
+    let best = null;
+    for (let r = 20; r < 90 && !best; r += 3) {
+      for (let a = 0; a < 360; a += 12) {
+        const x = cx + Math.cos(a * Math.PI / 180) * r, y = cy + Math.sin(a * Math.PI / 180) * r + 10;
+        const pts = [[0, 0], [-16, -2], [16, -2], [0, -18], [-12, -18], [12, -18], [0, -36]];
+        if (fits(x, y, pts, 1, 4) && pts.every(([dx, dy]) => clearOf(x + dx, y + dy, 5))) { best = [x, y]; break; }
+      }
+    }
+    if (best) {
+      taken.push([best[0], best[1] - 8], [best[0] - 10, best[1] - 6], [best[0] + 10, best[1] - 6]);
+      out.push({ y: best[1], svg: `<g transform="translate(${best[0].toFixed(1)},${best[1].toFixed(1)}) scale(1.45)"><ellipse cx="0" cy="1" rx="15" ry="3" fill="#8a6a45" opacity=".25"/>${art}</g>` });
+    }
+  });
+  // forests and hills scattered over the land
+  const forest = [[380, -80, 640, 110], [300, 200, 660, 320], [640, 40, 1040, 330], [420, 300, 560, 360], [90, 300, 260, 440], [0, 40, 200, 220]];
+  for (let n = 0; n < 2600; n++) {
+    const x = BX + rnd() * BW, y = BY + rnd() * BH;
+    if (!inLand(x, y) || !clearOf(x, y, 6) || taken.some(([tx, ty]) => Math.hypot(tx - x, ty - y) < 9)) continue;
+    const inForest = forest.some(([x0, y0, x1, y1]) => x > x0 && x < x1 && y > y0 && y < y1);
+    if (inForest && rnd() < .7) { const sz = 7 + rnd() * 3; if (!fits(x, y, TREE_FP, sz / 10)) continue; taken.push([x, y]); out.push({ y, svg: (y < 150 || x > 640 ? G.pine : G.oak)(x, y, sz) }); }
+    else if (!inForest && rnd() < .12) { const sz = 8 + rnd() * 4; if (!fits(x, y, HILL_FP, sz / 10)) continue; taken.push([x, y]); out.push({ y, svg: G.hill(x, y, sz) }); }
+  }
+  // landmarks: sit them in the nearest clear spot next to their city
+  // sea life: find open water near each preferred spot, clear of land and track
+  const sea = [];
+  const critters = [[ship, 285, 630, [-64, -44, 44, 14]], [serpent, 20, 262, [-56, -38, 50, 6]], [whale, 205, 14, [-26, -30, 40, 6]], [compass, -30, 700, [-42, -42, 42, 42]]];
+  critters.forEach(([art, px, py, [x0, y0, x1, y1]]) => {
+    let spot = null;
+    for (let r = 0; r < 140 && !spot; r += 6) for (let a = 0; a < 360; a += 15) {
+      const x = px + Math.cos(a * Math.PI / 180) * r, y = py + Math.sin(a * Math.PI / 180) * r;
+      let ok = true;
+      for (let gx = x0; gx <= x1 && ok; gx += 6) for (let gy = y0; gy <= y1 && ok; gy += 6) if (inLand(x + gx, y + gy) || !clearOf(x + gx, y + gy, 4)) ok = false;
+      if (ok) { spot = [x, y]; break; }
+      if (r === 0) break;
+    }
+    if (!spot) return;
+    for (let gx = x0; gx <= x1; gx += 10) for (let gy = y0; gy <= y1; gy += 10) sea.push([spot[0] + gx, spot[1] + gy]);
+    out.push({ y: 1e4, sea: true, svg: `<g transform="translate(${spot[0].toFixed(1)},${spot[1].toFixed(1)})">${art}</g>` });
+  });
+  // waves in the sea
+  for (let n = 0; n < 900; n++) {
+    const x = BX + rnd() * BW, y = BY + rnd() * BH;
+    if (inLand(x, y) || inLand(x + 14, y) || inLand(x - 14, y) || inLand(x, y + 10) || inLand(x, y - 10) || !clearOf(x, y, 8)) continue;
+    if (sea.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < 30)) continue;
+    sea.push([x, y]); out.push({ y, sea: true, svg: G.wave(x, y, .9 + rnd() * .5) });
+  }
+  out.sort((a, b) => a.y - b.y);
+  return out.filter(o => o.sea).map(o => o.svg).join("") + out.filter(o => !o.sea).map(o => o.svg).join("");
+}
+function backgroundSVG() {
+  const stroke = (w, col, op) => `<path d="${GEO.land}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" opacity="${op}"/>`;
+  const SEA = "#bfd2cb";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${BX} ${BY} ${BW} ${BH}" width="${BW * 3}" height="${BH * 3}">
+  <defs>
+    <filter id="paper" filterUnits="userSpaceOnUse" x="${BX}" y="${BY}" width="${BW}" height="${BH}"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="4" seed="5"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .18  0 0 0 -1.4 .9"/></filter>
+    <filter id="grain" filterUnits="userSpaceOnUse" x="${BX}" y="${BY}" width="${BW}" height="${BH}"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .1  0 0 0 -2.2 1.3"/></filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="${BX}" y="${BY}" width="${BW}" height="${BH}"><feGaussianBlur stdDeviation="5"/></filter>
+    <radialGradient id="vig" cx="${BX + BW / 2}" cy="${BY + BH / 2}" r="${BW * .62}" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#6b4a2a" stop-opacity="0"/><stop offset="1" stop-color="#5a3a1e" stop-opacity=".55"/></radialGradient>
+    <clipPath id="lc"><path d="${GEO.land}"/></clipPath>
+  </defs>
+  <rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="${SEA}"/>
+  <path d="${GEO.land}" fill="none" stroke="#7fa3a3" stroke-width="18" filter="url(#soft)" opacity=".7"/>
+  ${stroke(30, INK, .14)}${stroke(28, SEA, 1)}${stroke(20, INK, .2)}${stroke(18, SEA, 1)}${stroke(11, INK, .3)}${stroke(9, SEA, 1)}
+  <path d="${GEO.land}" fill="#ead8b0"/>
+  <g clip-path="url(#lc)"><path d="${GEO.land}" fill="none" stroke="#c9a978" stroke-width="10" filter="url(#soft)" opacity=".8"/></g>
+  <path d="${GEO.land}" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"/>
+  <rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" filter="url(#paper)" opacity=".35"/>
+  <rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" filter="url(#grain)" opacity=".18"/>
+  <rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="url(#vig)"/>
+  <rect x="${BX + 8}" y="${BY + 8}" width="${BW - 16}" height="${BH - 16}" fill="none" stroke="${INK}" stroke-width="3"/>
+  <rect x="${BX + 14}" y="${BY + 14}" width="${BW - 28}" height="${BH - 28}" fill="none" stroke="${INK}" stroke-width="1"/>
+  <rect x="${BX + 11}" y="${BY + 11}" width="${BW - 22}" height="${BH - 22}" fill="none" stroke="#f3e6c6" stroke-width="3" stroke-dasharray="14 14"/>
+</svg>`;
+}
+// Drawings stay as live vector art on top of the painted paper, so they stay crisp at any zoom
+let DECOR = null;
+function decorLayer() {
+  if (DECOR === null) DECOR = `<defs>
+    <linearGradient id="mtnFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecd2"/><stop offset=".55" stop-color="#f0e2c0"/><stop offset="1" stop-color="#ead8b0"/></linearGradient>
+    <linearGradient id="mtnShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a45" stop-opacity=".45"/><stop offset=".7" stop-color="#8a6a45" stop-opacity=".18"/><stop offset="1" stop-color="#8a6a45" stop-opacity="0"/></linearGradient>
+    <linearGradient id="inkFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}"/><stop offset=".62" stop-color="${INK}"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient></defs>
+    <g id="decor" pointer-events="none">${decorations()}
+</g>`;
+  return DECOR;
+}
+let bgURL = null;
+function paintBackground() {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = BW * 3; c.height = BH * 3;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => { bgURL = URL.createObjectURL(b); res(); }, "image/jpeg", .88);
+    };
+    img.onerror = () => res();
+    img.src = URL.createObjectURL(new Blob([backgroundSVG()], { type: "image/svg+xml" }));
+  });
+}
+// Lettering stays live (in the page's own font) on top of the painting
+const LABELS = `<g font-family="'IM Fell English', Georgia, serif" font-style="italic" fill="#3d5c62" text-anchor="middle" letter-spacing="3">
+  <text x="-10" y="440" font-size="22" transform="rotate(-72 -10 440)">Atlantic Ocean</text>
+  <text x="250" y="130" font-size="16">North Sea</text>
+  <text x="560" y="128" font-size="14" transform="rotate(-38 560 128)">Baltic Sea</text>
+  <text x="286" y="667" font-size="16">Mediterranean Sea</text>
+  <text x="900" y="470" font-size="15">Black Sea</text>
+  <text x="560" y="690" font-size="12">Mare Ionium</text></g>
+  <g transform="translate(-60,-50)"><path d="M0 0 H190 V58 H0 Z" fill="#f3e6c6" stroke="${INK}" stroke-width="1.6"/><path d="M5 5 H185 V53 H5 Z" fill="none" stroke="${INK}" stroke-width=".6"/>
+  <text x="95" y="34" text-anchor="middle" font-family="'IM Fell English SC', Georgia, serif" font-size="30" fill="${INK}" letter-spacing="4">Europa</text>
+  <text x="95" y="49" text-anchor="middle" font-family="'IM Fell English', Georgia, serif" font-style="italic" font-size="10" fill="${INK}">Railways of the Old World</text></g>`;
+
+// ---------- the board on top ----------
+const svg = $("map"), NS = "http://www.w3.org/2000/svg";
+const pairs = {};
+ROUTES.forEach(r => { (pairs[pk(r)] = pairs[pk(r)] || []).push(r.id); });
+function geom(r) {
+  const [x1, y1] = XY[r.a], [x2, y2] = XY[r.b];
+  const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+  const grp = pairs[pk(r)], idx = grp.indexOf(r.id);
+  const off = grp.length > 1 ? (idx === 0 ? -5.5 : 5.5) : 0;
+  return { x1, y1, ux, uy, d, nx: -uy * off, ny: ux * off, ang: Math.atan2(dy, dx) * 180 / Math.PI };
+}
+const LOCO = `<g class="loco" fill="#fff" opacity=".95"><path d="M-5 2.6 V-1.2 H-1.6 V-3.4 H.4 V-1.2 H2.6 L4.8 .8 V2.6 Z"/><circle cx="-3" cy="2.9" r="1.1" fill="#333"/><circle cx="2.4" cy="2.9" r="1.1" fill="#333"/></g>`;
+function drawBoard() {
+  let s = `<defs><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1" flood-color="#000" flood-opacity=".55"/></filter></defs>
+    ${bgURL ? `<image href="${bgURL}" x="${BX}" y="${BY}" width="${BW}" height="${BH}" preserveAspectRatio="none"/>` : `<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="#bfd2cb"/><path d="${GEO.land}" fill="#ead8b0" stroke="#3b2a1a"/>`}
+    ${decorLayer()}<g id="routes">`;
+  ROUTES.forEach(r => {
+    const g = geom(r), trim = 11, gap = 2.2, L = g.d - trim * 2, n = r.length, cl = (L - gap * (n - 1)) / n;
+    const ferry = FERRY[pk(r)] || 0, tunnel = TUNNEL.has(pk(r));
+    let cars = "";
+    for (let i = 0; i < n; i++) {
+      const t = trim + i * (cl + gap) + cl / 2;
+      cars += `<g class="car" transform="translate(${(g.x1 + g.ux * t + g.nx).toFixed(1)},${(g.y1 + g.uy * t + g.ny).toFixed(1)}) rotate(${g.ang.toFixed(1)})"><rect class="shd" x="${(-cl / 2 + .4).toFixed(1)}" y="-2.6" width="${cl.toFixed(1)}" height="8" rx="1.6" fill="#1a1008" opacity=".38"/><rect class="body" x="${(-cl / 2).toFixed(1)}" y="-4" width="${cl.toFixed(1)}" height="8" rx="1.6"/><rect class="own" x="${(-cl / 2 + 1.8).toFixed(1)}" y="-1.5" width="${Math.max(1, cl - 3.6).toFixed(1)}" height="3" rx="1" fill="#fff" opacity=".6" style="display:none"/>${tunnel ? `<rect class="tun" x="${(-cl / 2 - 1.6).toFixed(1)}" y="-5.6" width="${(cl + 3.2).toFixed(1)}" height="11.2" rx="2.4" fill="none" stroke="#141414" stroke-width="1.6" stroke-dasharray="2.2 1.6"/>` : ""}${i < ferry ? LOCO : ""}</g>`;
+    }
+    s += `<g class="route" data-id="${r.id}"><line class="hit" x1="${g.x1 + g.nx}" y1="${g.y1 + g.ny}" x2="${g.x1 + g.ux * g.d + g.nx}" y2="${g.y1 + g.uy * g.d + g.ny}" stroke="transparent" stroke-width="10"/>${cars}</g>`;
+  });
+  s += `</g>${LABELS}<g id="cities">` + Object.entries(XY).map(([c, [x, y]]) => `<g class="city" data-c="${c}" transform="translate(${x},${y})"><circle r="15" fill="transparent"/><circle r="7.5" fill="#f7ecd2" stroke="#2b1d10" stroke-width="2.2"/><circle r="4.6" fill="none" stroke="#2b1d10" stroke-width=".8"/><circle r="2.2" fill="#b23a2c"/><g class="stn"></g>
+      <text y="-12" text-anchor="middle" font-family="'IM Fell English SC', Georgia, serif" font-size="13" fill="#2b1d10" stroke="#f3e6c6" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke">${c}</text></g>`).join("") + `</g><g id="pathfx"></g>`;
+  svg.innerHTML = s;
+  paintRoutes();
+}
+function paintRoutes() {
+  svg.querySelectorAll(".route").forEach(g => {
+    const r = ROUTES[g.dataset.id], o = claims[r.id];
+    g.querySelectorAll(".car > rect.own").forEach(w => w.style.display = o ? "" : "none");
+    g.querySelectorAll(".car > rect.body").forEach(rc => {
+      if (o) { const pp = P[o] || GHOST; rc.setAttribute("fill", pp.color); rc.setAttribute("stroke", pp.dark); rc.setAttribute("stroke-width", "1.6"); }
+      else { rc.setAttribute("fill", COL[r.color]); rc.setAttribute("stroke", r.color === "Black" ? "#000" : "rgba(20,14,8,.7)"); rc.setAttribute("stroke-width", "1.1"); }
+      rc.style.filter = sel && sel.type === "route" && +g.dataset.id === sel.id ? "drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff)" : "";
+    });
+    g.style.opacity = sel && sel.type === "city" && r.a !== sel.c && r.b !== sel.c ? .3 : 1;
+  });
+  svg.querySelectorAll(".city .stn").forEach(s => s.innerHTML = "");
+  Object.entries(stationAt).forEach(([c, p]) => {
+    const el = svg.querySelector(`.city[data-c="${c}"] .stn`);
+    if (el) el.innerHTML = `<path d="M-6 6 V-1 L0 -6 L6 -1 V6 Z" transform="translate(11,6)" fill="${(P[p] || GHOST).color}" stroke="${(P[p] || GHOST).dark}" stroke-width="1.4"/>`;
+  });
+}
+
+// ---------- pan / zoom ----------
+let vb = { x: 0, y: 0, w: 1000, h: 720 };
+function fit() { const r = svg.getBoundingClientRect(); if (!r.width) return; const ar = r.width / r.height; const W0 = 1060, H0 = 760, X0 = -40, Y0 = -30; vb = { x: X0, y: Y0, w: W0, h: H0 }; if (ar < W0 / H0) { vb.h = W0 / ar; vb.y = Y0 + (H0 - vb.h) / 2; } else { vb.w = H0 * ar; vb.x = X0 + (W0 - vb.w) / 2; } setVB(); }
+function startView() { const r = svg.getBoundingClientRect(); if (!r.width) return; const ar = r.width / r.height; vb.w = ar > 1 ? Math.min(BW, BH * .92 * ar) : Math.min(600, BH * .92 * ar); vb.h = vb.w * r.height / r.width; vb.x = 450 - vb.w / 2; vb.y = 360 - vb.h / 2; setVB(); }
+function setVB() {
+  // keep the board in view
+  if (vb.w < BW) vb.x = Math.max(BX, Math.min(BX + BW - vb.w, vb.x)); else vb.x = BX + (BW - vb.w) / 2;
+  if (vb.h < BH) vb.y = Math.max(BY, Math.min(BY + BH - vb.h, vb.y)); else vb.y = BY + (BH - vb.h) / 2;
+  svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const tiny = svg.getBoundingClientRect().width / vb.w < .6; svg.querySelectorAll(".city text").forEach(t => t.style.display = tiny ? "none" : ""); }
+function zoomAt(k, cx, cy) { const r = svg.getBoundingClientRect(), maxW = Math.min(BW, BH * r.width / r.height); const nw = Math.max(180, Math.min(maxW, vb.w / k)); const f = nw / vb.w; vb.x = cx - (cx - vb.x) * f; vb.y = cy - (cy - vb.y) * f; vb.w = nw; vb.h *= f; setVB(); }
+const toMap = (px, py) => { const r = svg.getBoundingClientRect(); return [vb.x + (px - r.left) / r.width * vb.w, vb.y + (py - r.top) / r.height * vb.h]; };
+function animateTo(tx, ty, tw) {
+  const s = { ...vb }, th = tw * (vb.h / vb.w), t0 = performance.now(), D = reduce ? 1 : 500;
+  const step = now => { const p = Math.min(1, (now - t0) / D), e = 1 - (1 - p) ** 3;
+    vb.w = s.w + (tw - s.w) * e; vb.h = s.h + (th - s.h) * e; vb.x = s.x + (tx - tw / 2 - s.x) * e; vb.y = s.y + (ty - th / 2 - s.y) * e; setVB(); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const ptrs = new Map(); let moved = 0, pinch0 = null;
+svg.addEventListener("pointerdown", e => { svg.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+svg.addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const [px, py] = ptrs.get(e.pointerId), r = svg.getBoundingClientRect();
+  if (ptrs.size === 1) { const dx = e.clientX - px, dy = e.clientY - py; moved += Math.abs(dx) + Math.abs(dy); vb.x -= dx / r.width * vb.w; vb.y -= dy / r.height * vb.h; setVB(); }
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); const [cx, cy] = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); zoomAt(d / pinch0, cx, cy); pinch0 = d; moved = 99; }
+});
+const endPtr = e => { ptrs.delete(e.pointerId); };
+svg.addEventListener("pointerup", e => { endPtr(e); if (moved < 8) tap(e); });
+svg.addEventListener("pointercancel", endPtr);
+svg.addEventListener("wheel", e => { e.preventDefault(); const [cx, cy] = toMap(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, cx, cy); }, { passive: false });
+$("zin").onclick = () => zoomAt(1.4, vb.x + vb.w / 2, vb.y + vb.h / 2);
+$("zout").onclick = () => zoomAt(1 / 1.4, vb.x + vb.w / 2, vb.y + vb.h / 2);
+$("zfit").onclick = fit;
+
+
+// =====================================================================
+//  GAME LOGIC
+// =====================================================================
+function esc(str) { const d = document.createElement("div"); d.textContent = str == null ? "" : String(str); return d.innerHTML; }
+function showPage(id) {
+  ["screen-landing", "screen-lobby"].forEach(s => $(s).classList.toggle("on", s === id));
+  $("game").classList.toggle("on", id === "game");
+}
+function showError(msg) { $("landingError").textContent = msg; }
+const tagHTML = pid => { const p = P[pid] || GHOST; return `<span class="tag" style="background:${p.color};color:${p.text}">${p.name}</span>`; };
 
 auth.onAuthStateChanged(user => { if (user) uid = user.uid; });
 auth.signInAnonymously().catch(e => showError("Connection error: " + e.message));
+
+// Remember the last game on this device so a refresh can rejoin quickly
+try {
+  const last = JSON.parse(localStorage.getItem("ttr-last") || "null");
+  if (last) { $("nameInput").value = last.name || ""; $("joinCodeInput").value = last.code || ""; }
+} catch (e) {}
+const remember = name => { try { localStorage.setItem("ttr-last", JSON.stringify({ code: gameCode, name })); } catch (e) {} };
 
 function genRoomCode() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -429,10 +767,11 @@ function genRoomCode() {
   for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
   return code;
 }
+const freeColour = players => TRAIN_ORDER.find(c => !Object.values(players || {}).some(p => p.color === c)) || "red";
 
 // ---------- CREATE / JOIN ----------
 function createGame() {
-  playerName = document.getElementById("nameInput").value.trim();
+  const playerName = $("nameInput").value.trim();
   if (!playerName) return showError("Enter your name first.");
   if (!uid) return showError("Still connecting, try again in a second.");
   gameCode = genRoomCode();
@@ -442,360 +781,529 @@ function createGame() {
     hostUid: uid,
     status: "lobby",
     createdAt: firebase.database.ServerValue.TIMESTAMP,
-    players: {
-      [uid]: { name: playerName, stationsLeft: STARTING_STATIONS, claimedRouteIds: {} }
-    },
+    players: { [uid]: { name: playerName, color: "red", stationsLeft: STARTING_STATIONS, joinedAt: Date.now() } },
     log: { init: { text: "Game created.", ts: firebase.database.ServerValue.TIMESTAMP } }
-  }).then(() => attachListeners()).catch(e => showError("Could not create game: " + e.message));
+  }).then(() => { remember(playerName); attachListeners(); }).catch(e => showError("Could not create game: " + e.message));
 }
 
 function joinGame() {
-  playerName = document.getElementById("nameInput").value.trim();
-  const code = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+  const playerName = $("nameInput").value.trim();
+  const code = $("joinCodeInput").value.trim().toUpperCase();
   if (!code) return showError("Enter a room code.");
   if (!uid) return showError("Still connecting, try again in a second.");
-  gameRef = db.ref("games/" + code);
-  gameRef.once("value").then(snap => {
+  const ref = db.ref("games/" + code);
+  ref.once("value").then(snap => {
     const data = snap.val();
     if (!data) return showError("No game found with that code.");
+    const known = data.hostUid === uid || (data.players && data.players[uid]);
+    // Coming back to a game you're already in? Don't touch your data, just let you back in.
+    if (known) { gameCode = code; gameRef = ref; isHost = data.hostUid === uid; remember(playerName || (data.players[uid] || {}).name); return attachListeners(); }
     if (data.status === "ended") return showError("That game has already ended.");
-
-    // Reconnecting as the host? Restore that role without touching anything.
-    if (data.hostUid === uid) {
-      gameCode = code;
-      isHost = true;
-      return Promise.resolve();
-    }
-
-    // Reconnecting as a player already in this game? Don't touch their existing
-    // data (stations, claimed routes) — just let them back in as-is.
-    if (data.players && data.players[uid]) {
-      gameCode = code;
-      isHost = false;
-      return Promise.resolve();
-    }
-
-    // Otherwise this is a brand-new player joining for the first time.
     if (!playerName) return showError("Enter your name first.");
-    gameCode = code;
-    isHost = false;
-    return gameRef.child("players/" + uid).set({ name: playerName, stationsLeft: STARTING_STATIONS, claimedRouteIds: {} });
-  }).then(() => { if (gameCode) attachListeners(); })
-    .catch(e => showError("Could not join: " + e.message));
+    if (Object.keys(data.players || {}).length >= 5) return showError("That game is full (5 players).");
+    gameCode = code; gameRef = ref; isHost = false;
+    return ref.child("players/" + uid).set({ name: playerName, color: freeColour(data.players), stationsLeft: STARTING_STATIONS, joinedAt: Date.now() })
+      .then(() => { remember(playerName); attachListeners(); });
+  }).catch(e => showError("Could not join: " + e.message));
 }
 
 // ---------- LISTENERS ----------
+let prevClaims = null, prevStations = null, lastStatus = null;
 function attachListeners() {
   gameRef.on("value", snap => {
     gameData = snap.val();
     if (!gameData) return;
     if (gameData.hostUid === uid) isHost = true;
+    derive();
     render();
   });
   db.ref("secrets/" + gameCode + "/tickets/" + uid).on("value", snap => {
     myTickets = snap.val() || {};
-    if (gameData) renderMyTicketsList();
+    if (gameData && gameData.status !== "lobby") { syncTickets(); renderTickets(); }
   });
 }
 
+// Turn the raw game data into the lookups the map and scores use
+function derive() {
+  const players = gameData.players || {};
+  const ids = Object.keys(players).sort((a, b) => (players[a].joinedAt || 0) - (players[b].joinedAt || 0));
+  PLAYERS = ids.map((id, i) => {
+    const p = players[id], t = TRAINS[p.color] || TRAINS[TRAIN_ORDER[i % 5]];
+    return { id, name: esc(p.name), raw: p.name, color: t.color, dark: t.dark, text: t.text, key: p.color };
+  });
+  P = Object.fromEntries(PLAYERS.map(p => [p.id, p]));
+  claims = {}; stationAt = {}; borrowOf = {};
+  ids.forEach(id => {
+    // Firebase can hand numeric keys back as an array with gaps, so only count real entries
+    const cr = players[id].claimedRouteIds || {};
+    Object.keys(cr).forEach(rid => { if (cr[rid] && ROUTES[rid]) claims[rid] = id; });
+    const sts = players[id].stations || {};
+    Object.keys(sts).forEach(c => { if (sts[c]) stationAt[c] = id; });
+    borrowOf[id] = players[id].borrow || {};
+  });
+}
+function stationsLeft(pid) {
+  const p = (gameData.players || {})[pid]; if (!p) return 0;
+  if (p.stations) return STARTING_STATIONS - Object.values(p.stations).filter(Boolean).length;
+  return p.stationsLeft ?? STARTING_STATIONS;
+}
+const routePts = pid => Object.keys(claims).filter(rid => claims[rid] === pid).reduce((s, rid) => s + SCORE[ROUTES[rid].length], 0);
+const publicScore = pid => routePts(pid) + stationsLeft(pid) * 4;
+
 // ---------- MAIN ROUTER ----------
+let boardReady = false;
 function render() {
-  if (!gameData) return;
-  document.getElementById("topSub").textContent = "Room " + gameCode;
-  if (gameData.status === "lobby") renderLobby();
-  else showScreen("screen-game"), renderGameScreen();
+  if (gameData.status === "lobby") { lastStatus = "lobby"; return renderLobby(); }
+  if (!$("game").classList.contains("on")) {
+    showPage("game");
+    if (!boardReady) { boardReady = true; drawBoard(); requestAnimationFrame(() => { fit(); startView(); }); }
+  }
+  // Animate routes and stations that appeared since the last update, on every phone
+  const fresh = prevClaims ? Object.keys(claims).filter(rid => !prevClaims[rid]) : [];
+  const freshSt = prevStations ? Object.keys(stationAt).filter(c => prevStations[c] !== stationAt[c]) : [];
+  prevClaims = { ...claims }; prevStations = { ...stationAt };
+  paintRoutes();
+  fresh.forEach(rid => animateClaim(+rid, claims[rid]));
+  freshSt.forEach(dropStation);
+  drawChips(fresh.length || freshSt.length);
+  if (sel) refreshSheet();
+  syncTickets();
+  const view = currentView();
+  if (view === "tickets") renderTickets();
+  if (view === "stations") renderStations();
+  if (gameData.status === "ended") {
+    if (lastStatus !== "ended") { lastStatus = "ended"; closeSheet(); fetchAllTicketsForReveal().then(() => { show("scores"); }); }
+    else if (view === "scores") renderScores();
+  } else {
+    lastStatus = "playing";
+    if (view === "scores") renderScores();
+  }
+  $("hintbar").textContent = gameData.status === "ended" ? "Game over · see the Scores tab" : "Drag to move · tap a route or city";
 }
 
 // ---------- LOBBY ----------
 function renderLobby() {
-  showScreen("screen-lobby");
-  document.getElementById("lobbyCode").textContent = gameCode;
-  const players = gameData.players || {};
-  document.getElementById("lobbyPlayerList").innerHTML = Object.values(players).map(p =>
-    `<div class="list-row">${escapeHtml(p.name)}</div>`
-  ).join("") || `<p class="small">No players yet.</p>`;
-  document.getElementById("hostStartBox").style.display = isHost ? "block" : "none";
-  document.getElementById("waitBox").style.display = isHost ? "none" : "block";
+  showPage("screen-lobby");
+  $("lobbyCode").textContent = gameCode;
+  const me = P[uid];
+  const taken = c => PLAYERS.some(p => p.key === c && p.id !== uid);
+  $("swatches").innerHTML = TRAIN_ORDER.map(c => `<button class="sw ${me && me.key === c ? "on" : ""}" data-c="${c}" style="background:${TRAINS[c].color}" aria-label="${TRAINS[c].label}${taken(c) ? " (taken)" : ""}" ${taken(c) ? "disabled" : ""}></button>`).join("");
+  $("lobbyPlayerList").innerHTML = PLAYERS.map(p => `<div class="pl"><span class="tr" style="background:${p.color}"></span><span class="nm">${p.name}</span>${p.id === gameData.hostUid ? "<em>host</em>" : ""}${p.id === uid ? "<em>you</em>" : ""}</div>`).join("") || `<p class="small">No players yet.</p>`;
+  $("hostStartBox").style.display = isHost ? "block" : "none";
+  $("waitBox").style.display = isHost ? "none" : "block";
+  const clash = PLAYERS.some((p, i) => PLAYERS.findIndex(q => q.key === p.key) !== i);
+  $("lobbyWarn").textContent = clash ? "Two players have the same train colour. Ask one of them to pick another." : PLAYERS.length < 2 ? "Waiting for at least one more passenger." : `${PLAYERS.length} players · ${PLAYERS.length <= 3 ? "double routes: only one track can be used" : "double routes: both tracks can be used"}`;
+  $("startBtn").disabled = clash || PLAYERS.length < 2;
 }
-
+$("swatches").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b || b.disabled) return;
+  gameRef.child("players/" + uid + "/color").set(b.dataset.c);
+});
 function startGame() {
-  gameRef.update({ status: "playing" });
+  gameRef.update({ status: "playing", startedAt: firebase.database.ServerValue.TIMESTAMP, ["log/start"]: { text: "All aboard! The game has started.", ts: firebase.database.ServerValue.TIMESTAMP } });
 }
 
-// ---------- SCORING HELPERS ----------
-function routePointsFor(player) {
-  const claimed = player.claimedRouteIds || {};
-  return Object.keys(claimed).reduce((sum, rid) => {
-    const route = ROUTES[rid];
-    return sum + (route ? SCORE_TABLE[route.length] : 0);
-  }, 0);
+// ---------- MAP: selecting ----------
+function tap(e) {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const city = el && el.closest(".city"), route = el && el.closest(".route");
+  if (city) return selectCity(city.dataset.c);
+  if (route) return selectRoute(+route.dataset.id);
+  closeSheet();
 }
-function stationBonusFor(player) { return (player.stationsLeft ?? STARTING_STATIONS) * 4; }
-function publicScoreFor(player) { return routePointsFor(player) + stationBonusFor(player); }
+const carsHTML = r => `<span class="cars">${Array.from({ length: r.length }, () => `<i style="background:${COL[r.color]}"></i>`).join("")}</span>`;
+const twinOf = r => (pairs[pk(r)] || []).find(id => id !== r.id);
+function claimCheck(id) {
+  const r = ROUTES[id];
+  if (gameData.status !== "playing") return "The game is over.";
+  if (claims[id]) return "Already built.";
+  const tw = twinOf(r);
+  if (tw != null && claims[tw] === uid) return "You already own the other track of this double route.";
+  if (tw != null && claims[tw] && PLAYERS.length <= 3) return "With 3 or fewer players, only one track of a double route can be used.";
+  return null;
+}
+function selectRoute(id) {
+  const r = ROUTES[id], o = claims[id], ferry = FERRY[pk(r)] || 0, tunnel = TUNNEL.has(pk(r));
+  sel = { type: "route", id }; paintRoutes();
+  const extra = [twinOf(r) != null ? "double route" : "", ferry ? `ferry · ${ferry} locomotive${ferry > 1 ? "s" : ""}` : "", tunnel ? "tunnel" : ""].filter(Boolean).join(" · ");
+  const why = claimCheck(id);
+  $("sheet").innerHTML = `<h3>${r.a} – ${r.b}</h3><div class="meta">${carsHTML(r)} ${r.length} ${r.color === "Grey" ? "any colour" : r.color.toLowerCase()} · <span class="pts">${SCORE[r.length]} pts</span>${extra ? " · " + extra : ""}</div>`
+    + (o === uid ? `<p class="note">You built this route.</p><div class="row"><button class="btn" data-a="close">Close</button>${gameData.status === "playing" ? `<button class="btn" data-a="undo">Undo my claim</button>` : ""}</div>`
+      : o ? `<p class="note">${tagHTML(o)} built this route.</p><div class="row"><button class="btn" data-a="close">Close</button></div>`
+      : why ? `<p class="note" style="color:var(--mute)">${why}</p><div class="row"><button class="btn" data-a="close">Close</button></div>`
+      : `<div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn go" data-a="claim">Claim route</button></div>`);
+  openSheet();
+}
+function selectCity(c, noMove) {
+  sel = { type: "city", c }; paintRoutes();
+  const rs = ROUTES.filter(r => r.a === c || r.b === c);
+  $("sheet").innerHTML = `<h3>${c}</h3><div class="meta">${rs.length} routes · tap one to claim it</div>${stationRow(c)}<div class="citylist">${rs.map(r => {
+    const o = claims[r.id], other = r.a === c ? r.b : r.a;
+    const shut = !o && gameData.status === "playing" && claimCheck(r.id);
+    return `<div class="cl" data-r="${r.id}"><span><b>${other}</b> ${carsHTML(r)}</span>${o ? tagHTML(o) : shut ? `<span class="tag" style="background:#e4d6b6;color:var(--mute)">closed</span>` : `<span class="pts">${SCORE[r.length]}</span>`}</div>`; }).join("")}</div>`;
+  openSheet();
+  if (!noMove) animateTo(XY[c][0], XY[c][1] + 60, Math.min(vb.w, 420));
+}
+const STN = (pid, w = 18) => { const p = P[pid] || GHOST; return `<svg viewBox="-8 -8 16 16" width="${w}" height="${w}" style="vertical-align:-4px"><path d="M-6 6 V-1 L0 -6 L6 -1 V6 Z" fill="${p.color}" stroke="${p.dark}" stroke-width="1.4"/></svg>`; };
+function stationRow(c) {
+  const o = stationAt[c];
+  if (o) return `<p class="note">${STN(o)} ${o === uid ? "Your" : (P[o] || GHOST).name + "'s"} station is here.${o === uid && gameData.status === "playing" ? ` <a href="#" data-a="unstation" style="color:var(--rail);font-weight:700">Remove</a>` : ""}</p>`;
+  if (gameData.status !== "playing") return "";
+  const left = stationsLeft(uid);
+  return left ? `<button class="btn" data-a="station" style="margin-bottom:8px">${STN(uid)} Build a station here · ${left} left</button>` : `<p class="note" style="color:var(--mute)">You've used all 3 stations.</p>`;
+}
+function openSheet() { $("sheet").classList.add("on"); $("hintbar").style.display = "none"; }
+function closeSheet() { sel = null; $("sheet").classList.remove("on"); $("hintbar").style.display = ""; if (boardReady) paintRoutes(); }
+function refreshSheet() { if (!sel) return; if (sel.type === "route") selectRoute(sel.id); else selectCity(sel.c, true); }
+$("sheet").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"), cl = e.target.closest("[data-r]");
+  if (cl) return selectRoute(+cl.dataset.r);
+  if (!b) return;
+  e.preventDefault();
+  const a = b.dataset.a;
+  if (a === "close") closeSheet();
+  if (a === "claim") claimRoute(sel.id);
+  if (a === "undo") unclaimRoute(sel.id);
+  if (a === "station") buildStation(sel.c);
+  if (a === "unstation") removeStation(sel.c);
+});
 
-function computeLongestPath(claimedRouteIdsObj) {
-  const routeIds = Object.keys(claimedRouteIdsObj || {}).map(Number);
-  const adj = {};
-  routeIds.forEach(rid => {
-    const r = ROUTES[rid];
-    if (!r) return;
-    if (!adj[r.a]) adj[r.a] = [];
-    if (!adj[r.b]) adj[r.b] = [];
-    adj[r.a].push({ to: r.b, length: r.length, id: r.id });
-    adj[r.b].push({ to: r.a, length: r.length, id: r.id });
-  });
-  let best = 0;
-  const used = new Set();
-  function dfs(city, total) {
-    if (total > best) best = total;
-    (adj[city] || []).forEach(edge => {
-      if (used.has(edge.id)) return;
-      used.add(edge.id);
-      dfs(edge.to, total + edge.length);
-      used.delete(edge.id);
+// ---------- claiming (shared through Firebase) ----------
+const logEntry = text => ({ text, ts: firebase.database.ServerValue.TIMESTAMP });
+const logKey = () => "log/e" + Date.now() + Math.floor(Math.random() * 1000);
+function claimRoute(id) {
+  const why = claimCheck(id), r = ROUTES[id];
+  if (why) return toast(`<b>Can't claim that</b>${why}`, true);
+  closeSheet();
+  // routeOwners is a lock so two players can't grab the same track at once
+  gameRef.child("routeOwners/" + id).transaction(cur => cur ? undefined : uid).then(res => {
+    if (!res.committed) return toast(`<b>Too late!</b>Someone else just built ${r.a} – ${r.b}.`, true);
+    return gameRef.update({
+      ["players/" + uid + "/claimedRouteIds/" + id]: true,
+      [logKey()]: logEntry(`${P[uid].raw} claimed ${r.a} – ${r.b} (${r.length}, ${r.color}) for ${SCORE[r.length]} pts.`)
     });
+  }).catch(e => toast(`<b>Could not claim</b>${esc(e.message)}`, true));
+}
+function unclaimRoute(id) {
+  const r = ROUTES[id];
+  closeSheet();
+  gameRef.update({
+    ["routeOwners/" + id]: null,
+    ["players/" + uid + "/claimedRouteIds/" + id]: null,
+    [logKey()]: logEntry(`${P[uid].raw} undid a claim: ${r.a} – ${r.b}. Route unlocked.`)
+  });
+}
+async function animateClaim(id, owner) {
+  const g = svg.querySelector(`.route[data-id="${id}"]`); if (!g) return;
+  const r = ROUTES[id], cars = [...g.querySelectorAll(".car")];
+  if (reduce) return;
+  cars.forEach(cg => cg.style.opacity = 0);
+  for (const cg of cars) {
+    await wait(140);
+    cg.style.opacity = 1;
+    A(cg, [{ transform: cg.getAttribute("transform") + " translate(0,-14) scale(1.6)", opacity: 0 }, { transform: cg.getAttribute("transform"), opacity: 1 }], { duration: 300, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "none" });
   }
-  Object.keys(adj).forEach(city => dfs(city, 0));
+  if (currentView() !== "map") return;
+  const mid = cars[Math.floor(cars.length / 2)].querySelector("rect.body").getBoundingClientRect();
+  const chipEl = $("chips").querySelector(`[data-p="${owner}"]`);
+  if (!chipEl || !mid.width) return;
+  const chip = chipEl.getBoundingClientRect();
+  const f = document.createElement("div"); f.className = "float"; f.textContent = "+" + SCORE[r.length];
+  f.style.left = mid.left + "px"; f.style.top = (mid.top - 10) + "px"; document.body.appendChild(f);
+  const an = A(f, [{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: "translate(0,-30px) scale(1.4)", opacity: 1, offset: .35 }, { transform: `translate(${chip.left - mid.left + 10}px,${chip.top - mid.top}px) scale(.6)`, opacity: .2 }], { duration: 1100, easing: "ease-in-out" });
+  const done = () => { f.remove(); bump(owner); };
+  if (an) an.onfinish = done; else done();
+}
+function bump(pid) { A($("chips").querySelector(`[data-p="${pid}"]`), [{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 450, fill: "none" }); }
+
+// ---------- stations ----------
+function buildStation(c) {
+  if (stationsLeft(uid) <= 0) return toast("<b>No stations left</b>You've used all 3.", true);
+  gameRef.child("stationsAt/" + c).transaction(cur => cur ? undefined : uid).then(res => {
+    if (!res.committed) return toast(`<b>Too late!</b>Someone already has a station in ${c}.`, true);
+    return gameRef.update({
+      ["players/" + uid + "/stations/" + c]: true,
+      ["players/" + uid + "/stationsLeft"]: stationsLeft(uid) - 1,
+      [logKey()]: logEntry(`${P[uid].raw} built a station in ${c}.`)
+    }).then(() => toast(`<b>Station built in ${c}</b>In the Stations tab, pick one rival route into ${c} for it to borrow.`));
+  }).catch(e => toast(`<b>Could not build</b>${esc(e.message)}`, true));
+}
+function removeStation(c) {
+  gameRef.update({
+    ["stationsAt/" + c]: null,
+    ["players/" + uid + "/stations/" + c]: null,
+    ["players/" + uid + "/borrow/" + c]: null,
+    ["players/" + uid + "/stationsLeft"]: stationsLeft(uid) + 1,
+    [logKey()]: logEntry(`${P[uid].raw} removed their station in ${c}.`)
+  });
+}
+function dropStation(c) {
+  const st = svg.querySelector(`.city[data-c="${c}"] .stn path`);
+  if (st) A(st, [{ transform: "translate(11px,-20px) scale(1.8)", opacity: 0 }, { transform: "translate(11px,6px)", opacity: 1 }], { duration: 450, easing: "cubic-bezier(.3,1.4,.5,1)" });
+}
+
+// ---------- score chips ----------
+let tallySeen = false;
+function drawChips() {
+  const fin = gameData.status === "ended" && tallySeen ? Object.fromEntries(finalRows().rows.map(r => [r.p.id, r.total])) : null;
+  $("chips").innerHTML = PLAYERS.map(p => `<div class="chip ${p.id === uid ? "me" : ""}" data-p="${p.id}"><span class="tr" style="background:${p.color}"></span><span><small>${p.name}${p.id === uid ? " (you)" : ""}</small><b>${fin ? fin[p.id] : publicScore(p.id)}</b></span></div>`).join("");
+}
+
+// ---------- tickets (private) ----------
+function connected(a, b, pid, useStations = true) {
+  const adj = {};
+  const ids = Object.keys(claims).filter(rid => claims[rid] === pid);
+  if (useStations) Object.entries(borrowOf[pid] || {}).forEach(([c, rid]) => {
+    const r = ROUTES[rid];
+    if (stationAt[c] === pid && r && (r.a === c || r.b === c) && claims[rid] && claims[rid] !== pid) ids.push(String(rid));
+  });
+  ids.forEach(rid => { const r = ROUTES[rid]; (adj[r.a] = adj[r.a] || []).push(r.b); (adj[r.b] = adj[r.b] || []).push(r.a); });
+  const seen = new Set([a]), q = [a];
+  while (q.length) { const c = q.shift(); if (c === b) return true; (adj[c] || []).forEach(n => { if (!seen.has(n)) { seen.add(n); q.push(n); } }); }
+  return false;
+}
+const doneBefore = new Set(); let ticketsPrimed = false;
+// Tickets tick themselves off. The result is also saved to the private ticket so the end-of-game reveal matches.
+function syncTickets() {
+  if (!gameData || gameData.status !== "playing" || !gameCode) return;
+  Object.entries(myTickets).forEach(([pushId, t]) => {
+    const tk = DESTINATION_TICKETS[t.ticketId]; if (!tk) return;
+    const d = connected(tk.a, tk.b, uid);
+    if (d !== !!t.completed) db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + pushId + "/completed").set(d).catch(() => {});
+    if (d && !doneBefore.has(pushId)) { doneBefore.add(pushId); if (ticketsPrimed) toast(`<b>Ticket complete!</b>${tk.a} – ${tk.b} · +${tk.points} at the end`); }
+    if (!d) doneBefore.delete(pushId);
+  });
+  ticketsPrimed = true;
+}
+function miniMap(t) {
+  const [x1, y1] = XY[t.a], [x2, y2] = XY[t.b];
+  const minx = Math.min(x1, x2) - 90, maxx = Math.max(x1, x2) + 90, miny = Math.min(y1, y2) - 70, maxy = Math.max(y1, y2) + 70;
+  const w = Math.max(maxx - minx, (maxy - miny) * 1.46), h = w / 1.46, cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+  return `<svg class="mm" viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}">${bgURL ? `<image href="${bgURL}" x="${BX}" y="${BY}" width="${BW}" height="${BH}" preserveAspectRatio="none"/>` : `<path d="${GEO.land}" fill="#efe2c4"/>`}
+    <path d="M${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 - 40} ${x2} ${y2}" fill="none" stroke="#b23a2c" stroke-width="${w / 90}" stroke-dasharray="${w / 50} ${w / 70}"/>
+    ${[[x1, y1, t.a], [x2, y2, t.b]].map(([x, y, n]) => `<circle cx="${x}" cy="${y}" r="${w / 45}" fill="#f7ecd2" stroke="#3b2a1a" stroke-width="${w / 140}"/><text x="${x}" y="${y - w / 30}" text-anchor="middle" font-family="Karla, sans-serif" font-weight="700" font-size="${w / 14}" fill="#3b2a1a" stroke="#f7ecd2" stroke-width="${w / 60}" paint-order="stroke">${n}</text>`).join("")}</svg>`;
+}
+let pickerOpen = false, pickerQ = "";
+function renderTickets() {
+  if (!gameData) return;
+  const ended = gameData.status === "ended";
+  const entries = Object.entries(myTickets).filter(([, t]) => DESTINATION_TICKETS[t.ticketId]);
+  let sum = 0;
+  const list = entries.map(([pushId, t]) => {
+    const tk = DESTINATION_TICKETS[t.ticketId], d = connected(tk.a, tk.b, uid), own = connected(tk.a, tk.b, uid, false);
+    sum += d ? tk.points : -tk.points;
+    return `<div class="tk ${d ? "done" : ""}">${miniMap(tk)}<div><h4>${tk.a} – ${tk.b}</h4><div class="p">${tk.points}</div><div class="st">${d ? (own ? "Completed" : "Completed with a station") : "Not connected yet"}</div></div><span class="stampD">Done</span>${ended ? "<span></span>" : `<button class="x" data-rm="${pushId}" aria-label="Remove ticket">✕</button>`}</div>`;
+  }).join("");
+  const held = new Set(entries.map(([, t]) => +t.ticketId));
+  const q = pickerQ.toLowerCase();
+  const opts = DESTINATION_TICKETS.filter(t => !held.has(t.id) && (t.a.toLowerCase().includes(q) || t.b.toLowerCase().includes(q)));
+  $("ticketsPane").innerHTML = `<h2>My tickets</h2><p class="sub">Only you can see these. They tick themselves off when your track (or a station) connects the two cities.</p>`
+    + (entries.length ? list + `<p class="sub" style="text-align:right;margin-top:-2px">If the game ended now: <b style="color:${sum >= 0 ? "#3e7a3a" : "var(--rail)"}">${sum >= 0 ? "+" : ""}${sum}</b></p>` : `<div class="box"><p class="note" style="margin:0">No tickets yet. Add the destination tickets you're holding.</p></div>`)
+    + (ended ? "" : pickerOpen
+      ? `<div class="box picker"><h4>Add a ticket</h4><input type="text" id="tkSearch" placeholder="Search a city…" value="${esc(pickerQ)}" autocomplete="off"><div class="citylist" style="max-height:300px">${opts.map(t => `<div class="cl" data-add="${t.id}"><span><b>${t.a}</b> – <b>${t.b}</b></span><span class="pts">${t.points}</span></div>`).join("") || `<p class="small">No matching tickets.</p>`}</div><button class="btn" data-close-picker>Done</button></div>`
+      : `<button class="add" data-open-picker>+ Add a ticket</button>`);
+  const s = $("tkSearch");
+  if (s) s.oninput = () => { pickerQ = s.value; const pos = s.selectionStart; renderTickets(); const n = $("tkSearch"); n.focus(); n.setSelectionRange(pos, pos); };
+}
+$("ticketsPane").addEventListener("click", e => {
+  const add = e.target.closest("[data-add]"), rm = e.target.closest("[data-rm]");
+  if (e.target.closest("[data-open-picker]")) { pickerOpen = true; pickerQ = ""; renderTickets(); const s = $("tkSearch"); if (s) s.focus(); return; }
+  if (e.target.closest("[data-close-picker]")) { pickerOpen = false; renderTickets(); return; }
+  if (add) {
+    const ref = db.ref("secrets/" + gameCode + "/tickets/" + uid).push();
+    const tk = DESTINATION_TICKETS[+add.dataset.add];
+    const d = connected(tk.a, tk.b, uid);
+    ref.set({ ticketId: +add.dataset.add, completed: d }).catch(err => toast(`<b>Could not add ticket</b>${esc(err.message)}`, true));
+    if (d) doneBefore.add(ref.key);
+    pickerOpen = false;
+    toast(d ? `<b>Ticket added, and it's already complete!</b>${tk.a} – ${tk.b} · ${tk.points}` : `<b>Ticket added</b>${tk.a} – ${tk.b} · ${tk.points}`, !d);
+  }
+  if (rm) db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + rm.dataset.rm).remove();
+});
+
+let toastT = null;
+function toast(html, info) {
+  const t = $("toast"); t.innerHTML = html; t.className = "toast" + (info ? " info" : ""); t.style.display = "block";
+  A(t, [{ transform: "translateY(-30px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { const a = A(t, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }); if (a) a.onfinish = () => t.style.display = "none"; else t.style.display = "none"; }, 2800);
+}
+
+// ---------- stations tab ----------
+function renderStations() {
+  if (!gameData) return;
+  const mine = Object.keys(stationAt).filter(c => stationAt[c] === uid);
+  const myB = borrowOf[uid] || {};
+  const tok = p => Array.from({ length: 3 }, (_, i) => `<span style="opacity:${i < stationsLeft(p) ? 1 : .2}">${STN(p, 26)}</span>`).join("");
+  $("stationsPane").innerHTML = `<h2>Train stations</h2><p class="sub">Tap a city on the map to build a station. Each station you don't build is worth 4 points. A station lets you use one rival route into its city for your tickets.</p>`
+    + (mine.length ? mine.map(c => {
+      const opts = ROUTES.filter(r => (r.a === c || r.b === c) && claims[r.id] && claims[r.id] !== uid);
+      return `<div class="box"><h4>${STN(uid, 22)} Your ${c} station</h4>
+        <div class="st small">${opts.length ? "Borrow which rival route into " + c + "?" : "No rival routes into " + c + " yet. Come back when someone builds one."}</div>
+        <div class="borrow">${opts.map(r => { const o = claims[r.id], on = +myB[c] === r.id, p = P[o] || GHOST;
+          return `<button data-borrow="${c}|${r.id}" class="${on ? "on" : ""}" style="${on ? `background:${p.color};color:${p.text}` : ""}" ${gameData.status !== "playing" ? "disabled" : ""}>${on ? "✓ " : ""}${r.a === c ? r.b : r.a} · ${p.name}</button>`; }).join("")}</div></div>`;
+    }).join("") : `<div class="box"><p class="note" style="margin:0">You haven't built any stations.</p></div>`)
+    + `<h2 style="font-size:19px;margin-top:16px">Everyone</h2><div class="box">` + PLAYERS.map(p => `<div class="sb"><span class="tr" style="background:${p.color}"></span><b>${p.name}<br><small>${stationsLeft(p.id)} left · ${stationsLeft(p.id) * 4} pts${Object.keys(stationAt).filter(c => stationAt[c] === p.id).length ? " · in " + Object.keys(stationAt).filter(c => stationAt[c] === p.id).join(", ") : ""}</small></b><span>${tok(p.id)}</span></div>`).join("") + `</div>`;
+}
+$("stationsPane").addEventListener("click", e => {
+  const b = e.target.closest("[data-borrow]"); if (!b || b.disabled) return;
+  const [c, rid] = b.dataset.borrow.split("|");
+  const cur = (borrowOf[uid] || {})[c];
+  gameRef.child("players/" + uid + "/borrow/" + c).set(+cur === +rid ? null : +rid);
+});
+
+// ---------- scores ----------
+function longestPath(pid) {
+  const adj = {};
+  Object.keys(claims).filter(rid => claims[rid] === pid).forEach(rid => { const r = ROUTES[rid]; (adj[r.a] = adj[r.a] || []).push(r); (adj[r.b] = adj[r.b] || []).push(r); });
+  let best = { len: 0, path: [] };
+  const used = new Set();
+  const dfs = (city, len, path) => {
+    if (len > best.len) best = { len, path: path.slice() };
+    (adj[city] || []).forEach(r => { if (used.has(r.id)) return; used.add(r.id); const nx = r.a === city ? r.b : r.a; path.push([city, nx, r.id]); dfs(nx, len + r.length, path); path.pop(); used.delete(r.id); });
+  };
+  Object.keys(adj).forEach(c => dfs(c, 0, []));
   return best;
 }
-
-// ---------- GAME SCREEN ----------
-function renderGameScreen() {
-  renderScoreboard();
-  if (gameData.status === "ended") {
-    showPanel("end");
-    document.getElementById("preRevealBox").style.display = "none";
-    document.getElementById("postRevealBox").style.display = "block";
-    fetchAllTicketsForReveal().then(() => {
-      renderLongestPathList();
-      renderFinalScores();
-    });
-  } else {
-    document.querySelectorAll(".nav-row button").forEach(b => { if (!document.querySelector(".panel.active")) b.classList.remove("active"); });
-    if (!document.querySelector(".panel.active")) showPanel("routes");
-    else {
-      renderRouteList();
-      renderTicketPicker();
-      renderMyTicketsList();
-      renderStationList();
-      renderLog();
-    }
+function pathSVG(lp, color) {
+  return lp.path.map(([a, b], i) => `<line class="lp" data-i="${i}" x1="${XY[a][0]}" y1="${XY[a][1]}" x2="${XY[b][0]}" y2="${XY[b][1]}" stroke="${color}" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`).join("");
+}
+async function drawPath(root, n) {
+  const ls = [...root.querySelectorAll(".lp")];
+  if (reduce) { ls.forEach(l => l.style.strokeDashoffset = 0); return; }
+  for (let i = 0; i < n; i++) {
+    ls.filter(l => +l.dataset.i === i).forEach(l => A(l, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 260, easing: "linear" }));
+    await wait(260);
   }
 }
-
-function showPanel(name) {
-  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-  document.getElementById("panel-" + name).classList.add("active");
-  document.querySelectorAll(".nav-row button").forEach(b => b.classList.remove("active"));
-  document.getElementById("nav-" + name).classList.add("active");
-  renderRouteList();
-  renderTicketPicker();
-  renderMyTicketsList();
-  renderStationList();
-  renderLog();
-}
-
-function renderScoreboard() {
-  const players = gameData.players || {};
-  document.getElementById("scoreboard").innerHTML = Object.entries(players).map(([pid, p]) => `
-    <div class="score-row ${pid === uid ? "me" : ""}">
-      <span>${escapeHtml(p.name)}${pid === uid ? " (you)" : ""}<span class="meta">routes + stations only</span></span>
-      <span class="pts">${publicScoreFor(p)}</span>
-    </div>
-  `).join("");
-}
-
-// ---------- ROUTES ----------
-function renderRouteList() {
-  const searchEl = document.getElementById("routeSearch");
-  if (!searchEl) return;
-  const search = (searchEl.value || "").toLowerCase();
-  const players = gameData.players || {};
-  const filtered = ROUTES.filter(r => r.a.toLowerCase().includes(search) || r.b.toLowerCase().includes(search));
-  document.getElementById("routeList").innerHTML = filtered.map(r => {
-    let owner = null;
-    Object.entries(players).forEach(([pid, p]) => { if (p.claimedRouteIds && p.claimedRouteIds[r.id]) owner = pid; });
-    const pts = SCORE_TABLE[r.length];
-    if (owner) {
-      const ownerName = players[owner] ? players[owner].name : "?";
-      if (owner === uid) {
-        return `<div class="list-row"><span>${escapeHtml(r.a)} – ${escapeHtml(r.b)} <span class="meta">(${r.length}, ${r.color}, ${pts}pts)</span></span><button class="btn-sm secondary" onclick="unclaimRoute(${r.id})">Undo (yours)</button></div>`;
-      }
-      return `<div class="list-row"><span>${escapeHtml(r.a)} – ${escapeHtml(r.b)} <span class="meta">(${r.length}, ${r.color}, ${pts}pts)</span></span><span class="tag">🔒 ${escapeHtml(ownerName)}</span></div>`;
-    }
-    return `<div class="list-row"><span>${escapeHtml(r.a)} – ${escapeHtml(r.b)} <span class="meta">(${r.length}, ${r.color}, ${pts}pts)</span></span><button class="btn-sm" onclick="claimRoute(${r.id})">Claim</button></div>`;
-  }).join("") || `<p class="small">No matching routes.</p>`;
-}
-
-function claimRoute(routeId) {
-  const route = ROUTES[routeId];
-  const players = gameData.players || {};
-  let alreadyClaimed = false;
-  Object.values(players).forEach(p => { if (p.claimedRouteIds && p.claimedRouteIds[routeId]) alreadyClaimed = true; });
-  if (alreadyClaimed || !route) return;
-  const updates = {};
-  updates["players/" + uid + "/claimedRouteIds/" + routeId] = true;
-  updates["log/entry_" + Date.now()] = { text: `${gameData.players[uid].name} claimed ${route.a} – ${route.b} (${route.length}, ${route.color}) for ${SCORE_TABLE[route.length]} pts.`, ts: firebase.database.ServerValue.TIMESTAMP };
-  gameRef.update(updates);
-}
-
-function unclaimRoute(routeId) {
-  const route = ROUTES[routeId];
-  const updates = {};
-  updates["players/" + uid + "/claimedRouteIds/" + routeId] = null;
-  updates["log/entry_" + Date.now()] = { text: `${gameData.players[uid].name} undid claim: ${route.a} – ${route.b} (${route.length}, ${route.color}). Route unlocked.`, ts: firebase.database.ServerValue.TIMESTAMP };
-  gameRef.update(updates);
-}
-
-// ---------- MY TICKETS (private) ----------
-function renderTicketPicker() {
-  const searchEl = document.getElementById("ticketSearch");
-  if (!searchEl) return;
-  const search = (searchEl.value || "").toLowerCase();
-  const filtered = DESTINATION_TICKETS.filter(t => t.a.toLowerCase().includes(search) || t.b.toLowerCase().includes(search));
-  document.getElementById("ticketPicker").innerHTML = filtered.map(t =>
-    `<div class="list-row"><span>${escapeHtml(t.a)} – ${escapeHtml(t.b)} <span class="meta">(${t.points}pts)</span></span><button class="btn-sm" onclick="addTicket(${t.id})">Add</button></div>`
-  ).join("") || `<p class="small">No matching tickets.</p>`;
-}
-
-function addTicket(ticketId) {
-  const ref = db.ref("secrets/" + gameCode + "/tickets/" + uid).push();
-  ref.set({ ticketId, completed: false }).catch(e => alert("Could not add ticket: " + e.message));
-}
-
-function toggleTicketCompleted(pushId, completed) {
-  db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + pushId + "/completed").set(!completed)
-    .catch(e => alert("Could not update ticket: " + e.message));
-}
-
-function removeTicket(pushId) {
-  db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + pushId).remove()
-    .catch(e => alert("Could not remove ticket: " + e.message));
-}
-
-function renderMyTicketsList() {
-  const el = document.getElementById("myTicketsList");
-  if (!el) return;
-  const entries = Object.entries(myTickets);
-  el.innerHTML = entries.map(([pushId, t]) => {
-    const ticket = DESTINATION_TICKETS[t.ticketId];
-    if (!ticket) return "";
-    return `<div class="list-row">
-      <span>${escapeHtml(ticket.a)} – ${escapeHtml(ticket.b)} <span class="meta">(${ticket.points}pts)</span></span>
-      <span>
-        <button class="btn-sm ${t.completed ? "green" : "secondary"}" onclick="toggleTicketCompleted('${pushId}', ${!!t.completed})">${t.completed ? "Completed" : "Mark Done"}</button>
-        <button class="btn-sm secondary" onclick="removeTicket('${pushId}')">✕</button>
-      </span>
-    </div>`;
-  }).join("") || `<p class="small">No tickets yet.</p>`;
-}
-
-// ---------- STATIONS ----------
-function renderStationList() {
-  const players = gameData.players || {};
-  document.getElementById("stationList").innerHTML = Object.entries(players).map(([pid, p]) => {
-    const left = p.stationsLeft ?? STARTING_STATIONS;
-    const mine = pid === uid;
-    return `<div class="list-row">
-      <span>${escapeHtml(p.name)}${mine ? " (you)" : ""} <span class="meta">(${left} left \u00d7 4 = ${left * 4}pts)</span></span>
-      ${mine ? `<span>
-        <button class="btn-sm secondary" onclick="adjustStations(-1)" ${left <= 0 ? "disabled" : ""}>Place One</button>
-        <button class="btn-sm secondary" onclick="adjustStations(1)" ${left >= STARTING_STATIONS ? "disabled" : ""}>Undo</button>
-      </span>` : ""}
-    </div>`;
-  }).join("");
-}
-
-function adjustStations(delta) {
-  const player = gameData.players[uid];
-  const before = player.stationsLeft ?? STARTING_STATIONS;
-  const after = Math.max(0, Math.min(STARTING_STATIONS, before + delta));
-  if (after === before) return;
-  const updates = {};
-  updates["players/" + uid + "/stationsLeft"] = after;
-  updates["log/entry_" + Date.now()] = {
-    text: delta < 0 ? `${player.name} placed a train station.` : `${player.name} undid a station placement.`,
-    ts: firebase.database.ServerValue.TIMESTAMP
-  };
-  gameRef.update(updates);
-}
-
-// ---------- LOG ----------
-function renderLog() {
-  const log = gameData.log || {};
-  const entries = Object.values(log).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-  document.getElementById("logList").innerHTML = entries.map(e =>
-    `<div class="list-row">${escapeHtml(e.text)}</div>`
-  ).join("") || `<p class="small">No events yet.</p>`;
-}
-
-// ---------- END GAME ----------
-function endGame() {
-  if (!confirm("End the game and reveal everyone's tickets? Only do this once play is actually finished.")) return;
-  gameRef.update({ status: "ended" });
-}
-
 function fetchAllTicketsForReveal() {
-  const players = gameData.players || {};
-  const promises = Object.keys(players).map(pid =>
+  return Promise.all(Object.keys(gameData.players || {}).map(pid =>
     db.ref("secrets/" + gameCode + "/tickets/" + pid).once("value")
       .then(snap => { revealedTickets[pid] = snap.val() || {}; })
-      .catch(() => { revealedTickets[pid] = {}; })
-  );
-  return Promise.all(promises);
+      .catch(() => { revealedTickets[pid] = {}; })));
 }
-
-function ticketPointsFromRevealed(pid) {
-  const tix = revealedTickets[pid] || {};
-  return Object.values(tix).reduce((sum, t) => {
-    const ticket = DESTINATION_TICKETS[t.ticketId];
-    if (!ticket) return sum;
-    return sum + (t.completed ? ticket.points : -ticket.points);
-  }, 0);
+// European Express: worked out automatically; the host can override it
+function expressAwards(lps) {
+  if (gameData.longestPathAwards) return gameData.longestPathAwards;
+  const max = Math.max(0, ...lps.map(x => x.lp.len));
+  return Object.fromEntries(lps.map(x => [x.p.id, max > 0 && x.lp.len === max]));
 }
-
-function renderLongestPathList() {
-  const players = gameData.players || {};
-  const computed = Object.entries(players).map(([pid, p]) => ({ pid, name: p.name, length: computeLongestPath(p.claimedRouteIds) }));
-  const maxLen = Math.max(0, ...computed.map(c => c.length));
-  const awards = gameData.longestPathAwards || {};
-  document.getElementById("longestPathList").innerHTML = computed.map(c => {
-    if (awards[c.pid] === undefined && c.length === maxLen && maxLen > 0) {
-      gameRef.child("longestPathAwards/" + c.pid).set(true);
+function finalRows() {
+  const lps = PLAYERS.map(p => ({ p, lp: longestPath(p.id) }));
+  const awards = expressAwards(lps);
+  const rows = PLAYERS.map(p => {
+    const tix = Object.values(revealedTickets[p.id] || {}).map(t => DESTINATION_TICKETS[t.ticketId]).filter(Boolean)
+      .map(tk => ({ tk, v: connected(tk.a, tk.b, p.id) ? tk.points : -tk.points }));
+    const routes = routePts(p.id), st = stationsLeft(p.id) * 4, exp = awards[p.id] ? 10 : 0;
+    return { p, routes, tix, st, exp, total: routes + tix.reduce((s, t) => s + t.v, 0) + st + exp };
+  });
+  return { rows, lps, awards };
+}
+function expressCard(ex) {
+  const cs = ex.lp.path.flatMap(([a, b]) => [XY[a], XY[b]]);
+  const xs = cs.map(c => c[0]), ys = cs.map(c => c[1]);
+  const x0 = Math.min(...xs) - 50, x1 = Math.max(...xs) + 50, y0 = Math.min(...ys) - 40, y1 = Math.max(...ys) + 40;
+  const w = Math.max(x1 - x0, (y1 - y0) * 1.6), h = w / 1.6, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const cities = [...new Set(ex.lp.path.flatMap(([a, b]) => [a, b]))];
+  return `<div class="plb" id="express"><div class="hd"><span class="tr" style="background:${ex.p.color}"></span><b>European Express</b><span class="tot">+10</span></div>
+    <p style="margin:2px 0 8px;font-size:14px;color:var(--mute)">${ex.p.name}'s ${ex.lp.len}-car line is the longest on the board.</p>
+    <svg viewBox="${cx - w / 2} ${cy - h / 2} ${w} ${h}" style="width:100%;border-radius:10px;display:block;border:2px solid var(--ink);background:var(--sea)">${bgURL ? `<image href="${bgURL}" x="${BX}" y="${BY}" width="${BW}" height="${BH}" preserveAspectRatio="none"/>` : ""}
+      <g style="filter:drop-shadow(0 0 4px #fff)">${pathSVG(ex.lp, ex.p.color)}</g>
+      ${cities.map(c => `<circle cx="${XY[c][0]}" cy="${XY[c][1]}" r="${w / 110}" fill="#f7ecd2" stroke="#2b1d10" stroke-width="${w / 380}"/><text x="${XY[c][0]}" y="${XY[c][1] - w / 60}" text-anchor="middle" font-family="Karla, sans-serif" font-weight="700" font-size="${w / 34}" fill="#2b1d10" stroke="#f7ecd2" stroke-width="${w / 200}" paint-order="stroke">${c}</text>`).join("")}</svg>
+    <button class="btn" id="seeMap" style="margin-top:8px">See it on the map</button></div>`;
+}
+let endArm = 0, tallyRunning = false;
+function renderScores() {
+  if (!gameData) return;
+  if (gameData.status === "ended") return renderTally();
+  const ranked = [...PLAYERS].sort((a, b) => publicScore(b.id) - publicScore(a.id));
+  const log = Object.values(gameData.log || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
+  $("scoresPane").innerHTML = `<h2>Scores so far</h2><p class="sub">Routes plus unused stations. Tickets and the European Express stay hidden until the game ends.</p>
+    <div class="box">${ranked.map(p => `<div class="sb"><span class="tr" style="background:${p.color}"></span><b>${p.name}${p.id === uid ? " (you)" : ""}<br><small>routes ${routePts(p.id)} · stations ${stationsLeft(p.id) * 4} · ${Object.keys(claims).filter(r => claims[r] === p.id).reduce((s, r) => s + ROUTES[r].length, 0)} trains placed</small></b><span class="n">${publicScore(p.id)}</span></div>`).join("")}</div>
+    <div class="box"><h4>End of the line?</h4><p class="note">When the final round is done, end the game to reveal everyone's tickets and the final tally.</p><button class="btn go" id="endBtn">${endArm > Date.now() ? "Tap again to end the game" : "End game & reveal"}</button></div>
+    <h2 style="font-size:19px;margin-top:16px">Journey log</h2><div class="box log">${log.map(e => `<div>${esc(e.text)}</div>`).join("") || `<p class="small">Nothing yet.</p>`}</div>`;
+  $("endBtn").onclick = () => {
+    if (endArm > Date.now()) { endArm = 0; gameRef.update({ status: "ended", [logKey()]: logEntry(`${P[uid].raw} ended the game.`) }); return; }
+    endArm = Date.now() + 4000; renderScores(); setTimeout(() => { if (currentView() === "scores" && gameData.status === "playing") renderScores(); }, 4100);
+  };
+}
+function renderTally() {
+  if (tallyRunning) return;
+  const { rows, lps, awards } = finalRows();
+  const best = Math.max(...rows.map(r => r.total)), wins = rows.filter(r => r.total === best);
+  const ex = lps.filter(x => awards[x.p.id]).sort((a, b) => b.lp.len - a.lp.len)[0];
+  let key = "ttr-tally-" + gameCode, played = false;
+  try { played = !!localStorage.getItem(key); } catch (e) {}
+  const play = !played && !reduce;
+  const winText = wins.length > 1 ? wins.map(w => w.p.name).join(" & ") + " share the win!" : `${wins[0].p.name} ${wins[0].p.id === uid ? "win" : "wins"}!`;
+  const lpOf = id => lps.find(x => x.p.id === id).lp.len;
+  $("scoresPane").innerHTML = `<h2>Final tally</h2><p class="sub">Every ticket revealed. Stations count towards tickets.</p><div class="win" id="winner" style="display:${play ? "none" : "block"}">${winText}</div>`
+    + [...rows].sort((a, b) => play ? 0 : b.total - a.total).map(r => `<div class="plb" data-p="${r.p.id}" style="${!play && r.total === best ? `box-shadow:0 0 0 4px ${r.p.color}, 0 3px 0 #3b2a1a` : ""}"><div class="hd"><span class="tr" style="background:${r.p.color}"></span><b>${r.p.name}${r.p.id === uid ? " (you)" : ""}</b><span class="tot">${play ? 0 : r.total}</span></div>
+      <div class="ln"><span>Routes</span><b>${r.routes}</b></div>${r.tix.map(t => `<div class="ln"><span>${t.tk.a} – ${t.tk.b}</span><b style="color:${t.v > 0 ? "#3e7a3a" : "#b23a2c"}">${t.v > 0 ? "+" : ""}${t.v}</b></div>`).join("")}
+      <div class="ln"><span>Stations unused × 4</span><b>${r.st}</b></div>${r.exp ? `<div class="ln"><span>European Express</span><b>+10</b></div>` : ""}</div>`).join("")
+    + (ex ? expressCard(ex) : "")
+    + (isHost ? `<details class="box"><summary style="cursor:pointer;font-weight:700">Adjust the European Express</summary><p class="note">Worked out automatically from the longest unbroken line. Change it only if the table agrees.</p>${lps.map(x => `<label class="award"><span>${x.p.name} · ${x.lp.len} cars</span><input type="checkbox" data-award="${x.p.id}" ${awards[x.p.id] ? "checked" : ""}></label>`).join("")}</details>` : "")
+    + `<button class="btn" id="newGame" style="margin-top:6px">Back to the start</button>`;
+  $("newGame").onclick = () => { location.reload(); };
+  if ($("seeMap")) $("seeMap").onclick = () => showPathOnMap(ex);
+  $("scoresPane").querySelectorAll("[data-award]").forEach(cb => cb.onchange = () => {
+    const next = { ...awards, [cb.dataset.award]: cb.checked };
+    gameRef.child("longestPathAwards").set(next);
+  });
+  if (ex && !play) $("express").querySelectorAll(".lp").forEach(l => l.style.strokeDashoffset = 0);
+  if (!play) { if (!tallySeen) { tallySeen = true; drawChips(); } return; }
+  try { localStorage.setItem(key, "1"); } catch (e) {}
+  tallyRunning = true;
+  $("scoresPane").querySelectorAll(".ln").forEach(l => l.style.opacity = 0);
+  if ($("express")) $("express").style.display = "none";
+  (async () => {
+    for (const pl of $("scoresPane").querySelectorAll(".plb[data-p]")) {
+      const tot = pl.querySelector(".tot"); let run = 0;
+      pl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      for (const ln of pl.querySelectorAll(".ln")) {
+        await wait(320);
+        ln.style.opacity = 1; A(ln, [{ transform: "translateX(-14px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260 });
+        run += parseInt(ln.querySelector("b").textContent, 10); tot.textContent = run;
+        A(tot, [{ transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 250, fill: "none" });
+      }
     }
-    const checked = awards[c.pid] ? "checked" : "";
-    return `<div class="list-row">
-      <span>${escapeHtml(c.name)} <span class="meta">(longest chain: ${c.length} cars)</span></span>
-      <label class="small"><input type="checkbox" ${checked} onchange="toggleLongestPathAward('${c.pid}', this.checked)"> Award +10</label>
-    </div>`;
-  }).join("");
+    await wait(400);
+    const w = $("winner"); w.style.display = "block"; A(w, [{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 500, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    wins.forEach(wr => { const el = $("scoresPane").querySelector(`.plb[data-p="${wr.p.id}"]`); el.style.boxShadow = `0 0 0 4px ${wr.p.color}, 0 3px 0 #3b2a1a`; });
+    $("scoresPane").parentElement.scrollTo({ top: 0, behavior: "smooth" });
+    tallyRunning = false; tallySeen = true; drawChips();
+    if ($("express")) { $("express").style.display = "block"; await wait(300); drawPath($("express"), ex.lp.path.length); }
+  })();
+}
+function showPathOnMap(ex) {
+  show("map"); closeSheet();
+  const cs = ex.lp.path.flatMap(([a, b]) => [XY[a], XY[b]]), xs = cs.map(c => c[0]), ys = cs.map(c => c[1]);
+  animateTo((Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(Math.max(...xs) - Math.min(...xs) + 140, 300));
+  const fx = svg.querySelector("#pathfx");
+  fx.innerHTML = `<g style="filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 3px #fff)" opacity=".85">${pathSVG(ex.lp, ex.p.color)}</g>`;
+  setTimeout(() => drawPath(fx, ex.lp.path.length), reduce ? 0 : 550);
+  toast(`<b>European Express: ${ex.p.name}</b>${ex.lp.len} cars in one unbroken line · +10`, true);
+  setTimeout(() => { fx.innerHTML = ""; }, 8000);
 }
 
-function toggleLongestPathAward(pid, checked) {
-  gameRef.child("longestPathAwards/" + pid).set(checked);
+// ---------- tabs ----------
+const currentView = () => { const b = $("tabs").querySelector("button.on"); return b ? b.dataset.v : "map"; };
+function show(v) {
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if (v !== "map" && sel) closeSheet();
+  if (v === "tickets") renderTickets();
+  if (v === "stations") renderStations();
+  if (v === "scores") renderScores();
 }
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) show(b.dataset.v); });
+window.addEventListener("resize", () => { if (!boardReady) return; const r = svg.getBoundingClientRect(); if (!r.width) return; const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2; vb.h = vb.w * r.height / r.width; vb.x = cx - vb.w / 2; vb.y = cy - vb.h / 2; setVB(); });
 
-function renderFinalScores() {
-  const players = gameData.players || {};
-  const awards = gameData.longestPathAwards || {};
-  const scores = Object.entries(players).map(([pid, p]) => {
-    const routePts = routePointsFor(p);
-    const ticketPts = ticketPointsFromRevealed(pid);
-    const stationPts = stationBonusFor(p);
-    const longestPts = awards[pid] ? 10 : 0;
-    return { pid, name: p.name, routePts, ticketPts, stationPts, longestPts, total: routePts + ticketPts + stationPts + longestPts };
-  }).sort((a, b) => b.total - a.total);
-  const topScore = scores.length ? scores[0].total : null;
-  document.getElementById("finalScoresList").innerHTML = scores.map(s => `
-    <div style="margin-bottom:12px">
-      <div class="final-row"><strong>${escapeHtml(s.name)}${s.total === topScore ? " 🏆" : ""}</strong><span class="final-total">${s.total}</span></div>
-      <div class="final-row"><span>Routes</span><span>${s.routePts}</span></div>
-      <div class="final-row"><span>Tickets</span><span>${s.ticketPts}</span></div>
-      <div class="final-row"><span>Stations</span><span>${s.stationPts}</span></div>
-      <div class="final-row"><span>Longest Path</span><span>${s.longestPts}</span></div>
-    </div>
-  `).join("");
-}
+// Paint the storybook map once; the start screens use it as a backdrop
+paintBackground().then(() => {
+  if (bgURL) document.querySelectorAll(".page").forEach(p => p.style.backgroundImage = `url(${bgURL})`);
+  if (boardReady) drawBoard();
+});
 </script>
 </body>
 </html>
