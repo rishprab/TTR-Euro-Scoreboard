@@ -148,6 +148,42 @@
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } #decor * { animation: none !important; } }
 </style>
 </head>
+<style>
+  /* ================= BIG SCREENS AND FOLDABLES =================
+     The map stays on screen and the Tickets / Stations / Scores tabs (and the route card) open beside or below it.
+     Half-folded like a laptop, the map stands up on the top half for the whole table and you tap on the bottom half. */
+  #game.on.duo { display: grid; }
+  #game.duo #v-map { display: block; grid-area: map; min-height: 0; }
+  #game.duo .view:not(#v-map) { grid-area: panel; min-height: 0; }
+  #game.duo .top { grid-area: top; }
+  #game.duo .tabs { grid-area: tabs; grid-template-columns: repeat(3, 1fr); }
+  #game.duo .tabs [data-v="map"] { display: none; }
+  #game.duo > .sheet { grid-area: panel; position: relative; left: auto; right: auto; bottom: auto; max-width: none; margin: 8px; transform: none; transition: none; display: none; overflow: auto; z-index: 9; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+  #game.duo > .sheet.on { display: block; animation: duoIn .25s ease-out; }
+  @keyframes duoIn { from { opacity: 0; transform: translateY(10px); } }
+  #game.duo .pane > div { max-width: 640px; }
+
+  /* open and sideways: map on the left, tabs on the right */
+  #game.duo-wide { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "map panel" "map tabs"; }
+  #game.duo-wide .view:not(#v-map), #game.duo-wide > .sheet, #game.duo-wide .tabs { border-left: 3px solid #3b2a1a; }
+
+  /* open and upright: map on top, tabs underneath */
+  #game.duo-tall { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 1fr) auto; grid-template-areas: "top" "map" "panel" "tabs"; }
+  #game.duo-tall .view:not(#v-map), #game.duo-tall > .sheet { border-top: 3px solid #3b2a1a; }
+
+  /* half-folded like a book: map on the left page, tabs on the right page */
+  #game.duo-book { grid-template-columns: var(--segA) var(--hinge) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top hinge panel" "map hinge panel" "map hinge tabs"; background: #3b2a1a; }
+  #game.duo-book .top { padding-right: 10px; }
+
+  /* half-folded like a laptop: the map stands up on the top half with the scores along its top edge;
+     the route card and tabs sit on the bottom half, nothing on the crease */
+  #game.duo-laptop { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--segA) var(--hinge) minmax(0, 1fr); grid-template-areas: "map map" "hinge hinge" "panel tabs"; background: #3b2a1a; }
+  #game.duo-laptop .top { grid-area: map; align-self: start; z-index: 6; background: linear-gradient(rgba(59,42,26,.95), rgba(74,54,34,.85)); }
+  #game.duo-laptop .zoom, #game.duo-laptop .hintbar { top: 66px; }
+  #game.duo-laptop .tabs { grid-template-columns: 1fr; grid-auto-rows: 1fr; width: 96px; padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 6px; gap: 4px; }
+  #game.duo-laptop > .sheet { margin: 8px 0 8px 8px; }
+  #game.duo-laptop .view:not(#v-map) .pane { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+</style>
 <body>
 <!-- START -->
 <div class="page on" id="screen-landing"><div class="wrap">
@@ -1003,7 +1039,7 @@ async function animateClaim(id, owner) {
     cg.style.opacity = 1;
     A(cg, [{ transform: cg.getAttribute("transform") + " translate(0,-14) scale(1.6)", opacity: 0 }, { transform: cg.getAttribute("transform"), opacity: 1 }], { duration: 300, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "none" });
   }
-  if (currentView() !== "map") return;
+  if (currentView() !== "map" && !(typeof isSplit === "function" && isSplit())) return;
   const mid = cars[Math.floor(cars.length / 2)].querySelector("rect.body").getBoundingClientRect();
   const chipEl = $("chips").querySelector(`[data-p="${owner}"]`);
   if (!chipEl || !mid.width) return;
@@ -1289,6 +1325,8 @@ function showPathOnMap(ex) {
 // ---------- tabs ----------
 const currentView = () => { const b = $("tabs").querySelector("button.on"); return b ? b.dataset.v : "map"; };
 function show(v) {
+  // when the map is always on screen, "show the map" just leaves the side tabs as they are
+  if (v === "map" && typeof isSplit === "function" && isSplit()) return;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   if (v !== "map" && sel) closeSheet();
@@ -1304,6 +1342,50 @@ paintBackground().then(() => {
   if (bgURL) document.querySelectorAll(".page").forEach(p => p.style.backgroundImage = `url(${bgURL})`);
   if (boardReady) drawBoard();
 });
+
+
+// ---------- big screens and foldables ----------
+// On a big screen the map stays visible and the tabs open beside or under it. Half-folded (with Safari's
+// Device Posture and Viewport Segments features on) nothing sits on the crease: like a laptop, the map is on the
+// upright top half for everyone to see and you tap on the bottom half; like a book, map on one page and tabs on the other.
+let duoLay = "";
+function duoLayoutFor() {
+  const w = innerWidth, h = innerHeight, v = window.viewport, sg = v && v.segments ? v.segments : null;
+  const folded = !navigator.devicePosture || navigator.devicePosture.type === "folded";
+  if (sg && sg.length === 2 && folded) {
+    const [s0, s1] = sg;
+    if (s1.top >= s0.bottom - 1) return ["laptop", s0.height, s1.top - s0.bottom];
+    return ["book", s0.width, s1.left - s0.right];
+  }
+  if (w >= 740 && w / h >= 4 / 3) return ["wide"];
+  if (w >= 600 && h >= 700) return ["tall"];
+  return [""];
+}
+const isSplit = () => duoLay !== "";
+function applyDuo() {
+  const G = $("game"), [m, segA, hinge] = duoLayoutFor();
+  G.style.setProperty("--segA", (segA || 0) + "px"); G.style.setProperty("--hinge", (hinge || 0) + "px");
+  const changed = m !== duoLay;
+  if (changed) {
+    const was = duoLay; duoLay = m;
+    ["duo", "duo-wide", "duo-tall", "duo-book", "duo-laptop"].forEach(c => G.classList.remove(c));
+    const sheet = $("sheet");
+    if (m) {
+      G.classList.add("duo", "duo-" + m);
+      if (sheet.parentElement !== G) G.appendChild(sheet);
+      if (currentView() === "map") show("scores");
+    } else if (sheet.parentElement !== $("v-map")) {
+      $("v-map").appendChild(sheet);
+      if (was && sel) show("map");
+    }
+  }
+  // the map works out its own shape on resize, so nudge it after the layout moves
+  requestAnimationFrame(() => { if (boardReady && changed) return startView(); if (boardReady) { const r = svg.getBoundingClientRect(); if (r.width && r.height) { const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2; vb.h = vb.w * r.height / r.width; vb.x = cx - vb.w / 2; vb.y = cy - vb.h / 2; setVB(); } } });
+}
+addEventListener("resize", applyDuo);
+if (navigator.devicePosture) navigator.devicePosture.addEventListener("change", applyDuo);
+["(vertical-viewport-segments: 2)", "(horizontal-viewport-segments: 2)"].forEach(q => { try { const mq = matchMedia(q); mq.addEventListener ? mq.addEventListener("change", applyDuo) : mq.addListener(applyDuo); } catch (e) {} });
+applyDuo();
 </script>
 </body>
 </html>
