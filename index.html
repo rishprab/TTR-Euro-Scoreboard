@@ -146,6 +146,36 @@
   @keyframes spout { 0%,100% { transform: scale(1); opacity: 1; } 45%,55% { transform: scale(.55,.3); opacity: .2; } }
   @keyframes hiss { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } #decor * { animation: none !important; } }
+
+  /* ===== UX pass ===== */
+  /* hold to end the game */
+  .btn.hold { position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; background: var(--card); color: var(--rail); border-color: var(--rail); box-shadow: 0 3px 0 var(--rail); }
+  .btn.hold .fill { position: absolute; inset: 0; background: var(--rail); clip-path: inset(0 100% 0 0); transition: clip-path .2s ease-out; pointer-events: none; }
+  .btn.hold.holding .fill { clip-path: inset(0); transition: clip-path var(--hold, 1.5s) linear; }
+  .btn.hold .hl { position: relative; transition: color .2s; }
+  .btn.hold.holding .hl, .btn.hold.done .hl { color: #fff; }
+  .btn.hold.done .fill { clip-path: inset(0); }
+  .btn.hold.done { animation: holdpop .3s; }
+  @keyframes holdpop { 50% { transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .btn.hold.holding .fill { transition: clip-path var(--hold, 1.5s) linear !important; } }
+  /* messages sit just above the tabs, clear of the live scores */
+  .toast { top: auto; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); display: none; }
+  #game.duo-laptop .toast, #game.duo .toast { bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  .toast .tundo { float: right; margin: -4px -4px 0 10px; background: rgba(255,255,255,.18); color: #fff; border: 1.5px solid rgba(255,255,255,.5); border-radius: 9px; font: 700 14px Karla, sans-serif; padding: 6px 12px; cursor: pointer; }
+  /* one highlight glides between the tabs */
+  .tabs { position: relative; }
+  .tabs .pill { position: absolute; border-radius: 10px; background: rgba(255,255,255,.09); box-shadow: inset 0 -2px 0 var(--gold); pointer-events: none;
+    transition: left .38s cubic-bezier(.3,1.2,.5,1), right .18s ease-out, top .3s cubic-bezier(.3,1.2,.5,1), bottom .3s cubic-bezier(.3,1.2,.5,1); }
+  .tabs.back .pill { transition: left .18s ease-out, right .38s cubic-bezier(.3,1.2,.5,1), top .3s cubic-bezier(.3,1.2,.5,1), bottom .3s cubic-bezier(.3,1.2,.5,1); }
+  .tabs.glide button.on { background: transparent; }
+  .tabs button { z-index: 1; }
+  .tabs .dot.on { display: block; animation: dotpop .4s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes dotpop { from { transform: scale(0); } }
+  /* tickets: progress at a glance */
+  .tksum { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: -4px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font-weight: 700; }
+  .tksum .bar { flex: 1; height: 8px; border-radius: 99px; background: rgba(59,42,26,.15); overflow: hidden; align-self: center; }
+  .tksum .bar i { display: block; height: 100%; background: #3e7a3a; border-radius: 99px; transition: width .5s cubic-bezier(.2,1,.3,1); }
+  .tksum b { font: 400 20px 'IM Fell English SC', Georgia, serif; }
 </style>
 </head>
 <style>
@@ -225,7 +255,7 @@
   <div class="view" id="v-scores"><div class="pane"><div id="scoresPane" class="tally"></div></div></div>
   <nav class="tabs" id="tabs">
     <button data-v="map" class="on"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v15M15 6v15" stroke="currentColor" stroke-width="2"/></svg>Map</button>
-    <button data-v="tickets"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="12" r="1.6" fill="currentColor"/><path d="M8 12 C11 8 13 16 16 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Tickets</button>
+    <button data-v="tickets"><span class="dot" id="ticketsDot"></span><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="12" r="1.6" fill="currentColor"/><path d="M8 12 C11 8 13 16 16 12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>Tickets</button>
     <button data-v="stations"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10z" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="13" width="4" height="7" fill="currentColor"/></svg>Stations</button>
     <button data-v="scores"><span class="dot" id="scoresDot"></span><svg viewBox="0 0 24 24"><path d="M7 4h10v4a5 5 0 0 1-10 0z M5 5H3v2a4 4 0 0 0 4 4M19 5h2v2a4 4 0 0 1-4 4M12 13v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>Scores</button>
   </nav>
@@ -256,6 +286,40 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = id => document.getElementById(id);
 const A = (el, kf, o) => el && !reduce && el.animate ? el.animate(kf, Object.assign({ fill: "both", easing: "cubic-bezier(.3,.7,.3,1)" }, o)) : null;
 const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+// ----- UX pass -----
+const RMQ = { matches: reduce };
+function holdButton(b, ms, label, action) {
+  if (!b || b.dataset.hold) return; b.dataset.hold = 1; b.classList.add("hold"); b.classList.remove("go"); b.style.setProperty("--hold", ms + "ms");
+  b.innerHTML = `<span class="fill"></span><span class="hl">${label}</span>`;
+  const hl = b.querySelector(".hl"); let t = null, tip = null;
+  const reset = () => { b.classList.remove("done"); hl.textContent = label; };
+  const start = () => { if (t || b.classList.contains("done")) return; clearTimeout(tip); hl.textContent = "Keep holding…"; b.classList.add("holding");
+    t = setTimeout(() => { t = null; b.classList.remove("holding"); b.classList.add("done"); hl.textContent = "Ending the game…"; if (navigator.vibrate) navigator.vibrate(30); setTimeout(action, 220); }, ms); };
+  const stop = () => { if (!t) return; clearTimeout(t); t = null; b.classList.remove("holding"); hl.textContent = "Hold a little longer"; tip = setTimeout(reset, 1400); };
+  b.addEventListener("pointerdown", e => { if (e.button > 0) return; try { b.setPointerCapture(e.pointerId); } catch (_) {} start(); });
+  ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener("contextmenu", e => e.preventDefault());
+  b.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
+  b.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") stop(); });
+}
+// the tab highlight: the leading edge moves first and the trailing edge catches up
+let tabAt = -1;
+function glideTabs(anim) {
+  const nav = $("tabs"); if (!nav) return; nav.classList.add("glide");
+  let pill = nav.querySelector(".pill"); if (!pill) { pill = document.createElement("span"); pill.className = "pill"; nav.prepend(pill); }
+  const btns = [...nav.querySelectorAll("button")].filter(b => b.offsetParent), i = btns.findIndex(b => b.classList.contains("on")); if (i < 0) { pill.style.opacity = 0; return; }
+  const b = btns[i]; pill.style.opacity = 1;
+  if (!anim || tabAt < 0 || reduce) pill.style.transition = "none"; else nav.classList.toggle("back", i < tabAt);
+  pill.style.left = b.offsetLeft + "px"; pill.style.right = (nav.clientWidth - b.offsetLeft - b.offsetWidth) + "px"; pill.style.top = b.offsetTop + "px"; pill.style.bottom = (nav.clientHeight - b.offsetTop - b.offsetHeight) + "px";
+  if (!anim || tabAt < 0 || reduce) { void pill.offsetWidth; pill.style.transition = ""; }
+  tabAt = i;
+}
+addEventListener("resize", () => glideTabs(false));
+// a removed ticket can come back for a few seconds
+let lastRemoved = null;
+function undoRemove() { if (!lastRemoved) return; const { id, data } = lastRemoved; lastRemoved = null; db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + id).set(data); const t = $("toast"); t.style.display = "none"; }
+
 const STARTING_STATIONS = 3;
 
 // Train colours players pick in the lobby
@@ -1106,7 +1170,7 @@ function syncTickets() {
     const tk = DESTINATION_TICKETS[t.ticketId]; if (!tk) return;
     const d = connected(tk.a, tk.b, uid);
     if (d !== !!t.completed) db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + pushId + "/completed").set(d).catch(() => {});
-    if (d && !doneBefore.has(pushId)) { doneBefore.add(pushId); if (ticketsPrimed) toast(`<b>Ticket complete!</b>${tk.a} – ${tk.b} · +${tk.points} at the end`); }
+    if (d && !doneBefore.has(pushId)) { doneBefore.add(pushId); if (ticketsPrimed) { toast(`<b>Ticket complete!</b>${tk.a} – ${tk.b} · +${tk.points} at the end`); if (currentView() !== "tickets") $("ticketsDot").classList.add("on"); } }
     if (!d) doneBefore.delete(pushId);
   });
   ticketsPrimed = true;
@@ -1123,7 +1187,8 @@ let pickerOpen = false, pickerQ = "";
 function renderTickets() {
   if (!gameData) return;
   const ended = gameData.status === "ended";
-  const entries = Object.entries(myTickets).filter(([, t]) => DESTINATION_TICKETS[t.ticketId]);
+  const entries = Object.entries(myTickets).filter(([, t]) => DESTINATION_TICKETS[t.ticketId]).map(e => [e, connected(DESTINATION_TICKETS[e[1].ticketId].a, DESTINATION_TICKETS[e[1].ticketId].b, uid)]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
+  const doneN = entries.filter(([, t]) => { const tk = DESTINATION_TICKETS[t.ticketId]; return connected(tk.a, tk.b, uid); }).length;
   let sum = 0;
   const list = entries.map(([pushId, t]) => {
     const tk = DESTINATION_TICKETS[t.ticketId], d = connected(tk.a, tk.b, uid), own = connected(tk.a, tk.b, uid, false);
@@ -1134,7 +1199,7 @@ function renderTickets() {
   const q = pickerQ.toLowerCase();
   const opts = DESTINATION_TICKETS.filter(t => !held.has(t.id) && (t.a.toLowerCase().includes(q) || t.b.toLowerCase().includes(q)));
   $("ticketsPane").innerHTML = `<h2>My tickets</h2><p class="sub">Only you can see these. They tick themselves off when your track (or a station) connects the two cities.</p>`
-    + (entries.length ? list + `<p class="sub" style="text-align:right;margin-top:-2px">If the game ended now: <b style="color:${sum >= 0 ? "#3e7a3a" : "var(--rail)"}">${sum >= 0 ? "+" : ""}${sum}</b></p>` : `<div class="box"><p class="note" style="margin:0">No tickets yet. Add the destination tickets you're holding.</p></div>`)
+    + (entries.length ? `<div class="tksum"><span>${doneN} of ${entries.length} done</span><span class="bar"><i style="width:${doneN / entries.length * 100}%"></i></span><span>If it ended now <b style="color:${sum >= 0 ? "#3e7a3a" : "var(--rail)"}">${sum >= 0 ? "+" : ""}${sum}</b></span></div>` + list : `<div class="box"><p class="note" style="margin:0">No tickets yet. Add the destination tickets you're holding.</p></div>`)
     + (ended ? "" : pickerOpen
       ? `<div class="box picker"><h4>Add a ticket</h4><input type="text" id="tkSearch" placeholder="Search a city…" value="${esc(pickerQ)}" autocomplete="off"><div class="citylist" style="max-height:300px">${opts.map(t => `<div class="cl" data-add="${t.id}"><span><b>${t.a}</b> – <b>${t.b}</b></span><span class="pts">${t.points}</span></div>`).join("") || `<p class="small">No matching tickets.</p>`}</div><button class="btn" data-close-picker>Done</button></div>`
       : `<button class="add" data-open-picker>+ Add a ticket</button>`);
@@ -1154,15 +1219,17 @@ $("ticketsPane").addEventListener("click", e => {
     pickerOpen = false;
     toast(d ? `<b>Ticket added, and it's already complete!</b>${tk.a} – ${tk.b} · ${tk.points}` : `<b>Ticket added</b>${tk.a} – ${tk.b} · ${tk.points}`, !d);
   }
-  if (rm) db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + rm.dataset.rm).remove();
+  if (rm) { const id = rm.dataset.rm, data = myTickets[id], tk = data && DESTINATION_TICKETS[data.ticketId]; lastRemoved = data ? { id, data } : null;
+    db.ref("secrets/" + gameCode + "/tickets/" + uid + "/" + id).remove();
+    if (tk) toast(`<button class="tundo" onclick="undoRemove()">Undo</button><b>Ticket removed</b>${tk.a} – ${tk.b}`, true); }
 });
 
 let toastT = null;
 function toast(html, info) {
   const t = $("toast"); t.innerHTML = html; t.className = "toast" + (info ? " info" : ""); t.style.display = "block";
-  A(t, [{ transform: "translateY(-30px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
+  A(t, [{ transform: "translateY(30px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
   clearTimeout(toastT);
-  toastT = setTimeout(() => { const a = A(t, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }); if (a) a.onfinish = () => t.style.display = "none"; else t.style.display = "none"; }, 2800);
+  toastT = setTimeout(() => { const a = A(t, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }); if (a) a.onfinish = () => t.style.display = "none"; else t.style.display = "none"; }, html.includes("tundo") ? 5000 : 2800);
 }
 
 // ---------- stations tab ----------
@@ -1256,12 +1323,9 @@ function renderScores() {
   const log = Object.values(gameData.log || {}).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 40);
   $("scoresPane").innerHTML = `<h2>Scores so far</h2><p class="sub">Routes plus unused stations. Tickets and the European Express stay hidden until the game ends.</p>
     <div class="box">${ranked.map(p => `<div class="sb"><span class="tr" style="background:${p.color}"></span><b>${p.name}${p.id === uid ? " (you)" : ""}<br><small>routes ${routePts(p.id)} · stations ${stationsLeft(p.id) * 4} · ${Object.keys(claims).filter(r => claims[r] === p.id).reduce((s, r) => s + ROUTES[r].length, 0)} trains placed</small></b><span class="n">${publicScore(p.id)}</span></div>`).join("")}</div>
-    <div class="box"><h4>End of the line?</h4><p class="note">When the final round is done, end the game to reveal everyone's tickets and the final tally.</p><button class="btn go" id="endBtn">${endArm > Date.now() ? "Tap again to end the game" : "End game & reveal"}</button></div>
+    <div class="box"><h4>End of the line?</h4><p class="note">When the final round is done, end the game to reveal everyone's tickets and the final tally.</p><button class="btn go" id="endBtn" aria-label="End the game and reveal everyone's tickets. Hold to confirm."></button></div>
     <h2 style="font-size:19px;margin-top:16px">Journey log</h2><div class="box log">${log.map(e => `<div>${esc(e.text)}</div>`).join("") || `<p class="small">Nothing yet.</p>`}</div>`;
-  $("endBtn").onclick = () => {
-    if (endArm > Date.now()) { endArm = 0; gameRef.update({ status: "ended", [logKey()]: logEntry(`${P[uid].raw} ended the game.`) }); return; }
-    endArm = Date.now() + 4000; renderScores(); setTimeout(() => { if (currentView() === "scores" && gameData.status === "playing") renderScores(); }, 4100);
-  };
+  holdButton($("endBtn"), 1500, "Hold to end the game & reveal", () => gameRef.update({ status: "ended", [logKey()]: logEntry(`${P[uid].raw} ended the game.`) }));
 }
 function renderTally() {
   if (tallyRunning) return;
@@ -1274,12 +1338,12 @@ function renderTally() {
   const winText = wins.length > 1 ? wins.map(w => w.p.name).join(" & ") + " share the win!" : `${wins[0].p.name} ${wins[0].p.id === uid ? "win" : "wins"}!`;
   const lpOf = id => lps.find(x => x.p.id === id).lp.len;
   $("scoresPane").innerHTML = `<h2>Final tally</h2><p class="sub">Every ticket revealed. Stations count towards tickets.</p><div class="win" id="winner" style="display:${play ? "none" : "block"}">${winText}</div>`
-    + [...rows].sort((a, b) => play ? 0 : b.total - a.total).map(r => `<div class="plb" data-p="${r.p.id}" style="${!play && r.total === best ? `box-shadow:0 0 0 4px ${r.p.color}, 0 3px 0 #3b2a1a` : ""}"><div class="hd"><span class="tr" style="background:${r.p.color}"></span><b>${r.p.name}${r.p.id === uid ? " (you)" : ""}</b><span class="tot">${play ? 0 : r.total}</span></div>
+    + [...rows].sort((a, b) => play ? a.total - b.total : b.total - a.total).map(r => `<div class="plb" data-p="${r.p.id}" style="${!play && r.total === best ? `box-shadow:0 0 0 4px ${r.p.color}, 0 3px 0 #3b2a1a` : ""}"><div class="hd"><span class="tr" style="background:${r.p.color}"></span><b>${r.p.name}${r.p.id === uid ? " (you)" : ""}</b><span class="tot">${play ? 0 : r.total}</span></div>
       <div class="ln"><span>Routes</span><b>${r.routes}</b></div>${r.tix.map(t => `<div class="ln"><span>${t.tk.a} – ${t.tk.b}</span><b style="color:${t.v > 0 ? "#3e7a3a" : "#b23a2c"}">${t.v > 0 ? "+" : ""}${t.v}</b></div>`).join("")}
       <div class="ln"><span>Stations unused × 4</span><b>${r.st}</b></div>${r.exp ? `<div class="ln"><span>European Express</span><b>+10</b></div>` : ""}</div>`).join("")
     + (ex ? expressCard(ex) : "")
-    + (isHost ? `<details class="box"><summary style="cursor:pointer;font-weight:700">Adjust the European Express</summary><p class="note">Worked out automatically from the longest unbroken line. Change it only if the table agrees.</p>${lps.map(x => `<label class="award"><span>${x.p.name} · ${x.lp.len} cars</span><input type="checkbox" data-award="${x.p.id}" ${awards[x.p.id] ? "checked" : ""}></label>`).join("")}</details>` : "")
-    + `<button class="btn" id="newGame" style="margin-top:6px">Back to the start</button>`;
+    + `<div id="tallyAfter" style="display:${play ? "none" : "block"}">` + (isHost ? `<details class="box"><summary style="cursor:pointer;font-weight:700">Adjust the European Express</summary><p class="note">Worked out automatically from the longest unbroken line. Change it only if the table agrees.</p>${lps.map(x => `<label class="award"><span>${x.p.name} · ${x.lp.len} cars</span><input type="checkbox" data-award="${x.p.id}" ${awards[x.p.id] ? "checked" : ""}></label>`).join("")}</details>` : "")
+    + `<button class="btn" id="newGame" style="margin-top:6px">Back to the start</button></div>`;
   $("newGame").onclick = () => { location.reload(); };
   if ($("seeMap")) $("seeMap").onclick = () => showPathOnMap(ex);
   $("scoresPane").querySelectorAll("[data-award]").forEach(cb => cb.onchange = () => {
@@ -1303,12 +1367,20 @@ function renderTally() {
         A(tot, [{ transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 250, fill: "none" });
       }
     }
-    await wait(400);
+    await wait(500);
+    // the cards slide into final order, highest score first
+    { const pane = $("scoresPane"), cards = [...pane.querySelectorAll(".plb[data-p]")], first = new Map(cards.map(c => [c, c.getBoundingClientRect().top]));
+      const anchor = $("winner"), tot = c => rows.find(r => r.p.id === c.dataset.p).total;
+      cards.slice().sort((a, b) => tot(a) - tot(b)).forEach(c => anchor.after(c)); // lowest goes in first, so the highest ends up on top
+      cards.forEach(c => { const dy = first.get(c) - c.getBoundingClientRect().top; if (dy) A(c, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 650, easing: "cubic-bezier(.3,1.1,.4,1)" }); });
+      $("scoresPane").parentElement.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); await wait(700); }
     const w = $("winner"); w.style.display = "block"; A(w, [{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 500, easing: "cubic-bezier(.3,1.4,.5,1)" });
     wins.forEach(wr => { const el = $("scoresPane").querySelector(`.plb[data-p="${wr.p.id}"]`); el.style.boxShadow = `0 0 0 4px ${wr.p.color}, 0 3px 0 #3b2a1a`; });
     $("scoresPane").parentElement.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof confetti === "function" && wins.some(x => x.p.id === uid)) confetti();
     tallyRunning = false; tallySeen = true; drawChips();
-    if ($("express")) { $("express").style.display = "block"; await wait(300); drawPath($("express"), ex.lp.path.length); }
+    if ($("express")) { $("express").style.display = "block"; await wait(300); await drawPath($("express"), ex.lp.path.length); }
+    const after = $("tallyAfter"); if (after) { after.style.display = "block"; A(after, [{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); }
   })();
 }
 function showPathOnMap(ex) {
@@ -1328,13 +1400,15 @@ function show(v) {
   // when the map is always on screen, "show the map" just leaves the side tabs as they are
   if (v === "map" && typeof isSplit === "function" && isSplit()) return;
   document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
-  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v)); glideTabs(true);
+  if (v === "tickets") $("ticketsDot").classList.remove("on");
   if (v !== "map" && sel) closeSheet();
   if (v === "tickets") renderTickets();
   if (v === "stations") renderStations();
   if (v === "scores") renderScores();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) show(b.dataset.v); });
+requestAnimationFrame(() => glideTabs(false)); setInterval(() => { const p = $("tabs").querySelector(".pill"); if (!p || p.style.left === "" ) glideTabs(false); }, 600);
 window.addEventListener("resize", () => { if (!boardReady) return; const r = svg.getBoundingClientRect(); if (!r.width) return; const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2; vb.h = vb.w * r.height / r.width; vb.x = cx - vb.w / 2; vb.y = cy - vb.h / 2; setVB(); });
 
 // Paint the storybook map once; the start screens use it as a backdrop
